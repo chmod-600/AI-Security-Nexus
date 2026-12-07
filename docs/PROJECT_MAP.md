@@ -1,7 +1,7 @@
 # AI Security Nexus — System Project Map & Taxonomy Index
 
 > **Auto-Generated Reference Document**  
-> **Last Synchronized**: `2026-12-07T12:52:37.143Z`  
+> **Last Synchronized**: `2026-12-07T14:26:02.098Z`  
 > *Do not edit manually. Re-generate via `npm run docs:sync`.*
 
 ---
