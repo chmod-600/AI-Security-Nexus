@@ -10,7 +10,7 @@ const listeners = new Map();
 const calls = [];
 globalThis.window = {
   scrollY: 640,
-  location: { pathname: '/ai-security-nexus/', hash: '' },
+  location: { pathname: '/', hash: '' },
   scrollTo: (x, y) => calls.push(['scroll', y]),
   addEventListener: (type, fn) => listeners.set(type, fn),
   removeEventListener: (type, fn) => listeners.get(type) === fn && listeners.delete(type),
@@ -27,7 +27,7 @@ test('Navigate - a link adds one entry and remembers where the reader was', () =
   scrollToTop();
   assert.deepEqual(calls, [], 'A page that was just loaded must not move');
   navigate('#/LLM01:2026');
-  assert.deepEqual(calls, [['replace', { y: 640 }, undefined], ['push', null, '/ai-security-nexus/owasp-llm-top-10/llm01-2026-prompt-injection/']]);
+  assert.deepEqual(calls, [['replace', { y: 640 }, undefined], ['push', null, '/owasp-llm-top-10/llm01-2026-prompt-injection/']]);
   assert.equal(arrivedBy(), 'link');
   assert.equal(drawn, 1);
   calls.length = 0;
@@ -46,5 +46,5 @@ test('Navigate - an old address is replaced, so Back does not return to it', () 
   calls.length = 0;
   navigate('#/minimum-bar', { replace: true });
   assert.deepEqual(calls.map((c) => c[0]), ['replace']);
-  assert.equal(window.location.pathname, '/ai-security-nexus/secure-mcp-guide/minimum-bar/');
+  assert.equal(window.location.pathname, '/secure-mcp-guide/minimum-bar/');
 });

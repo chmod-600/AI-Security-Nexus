@@ -33,7 +33,7 @@ test('Brand - raster icons have the size their use needs and stay light', () => 
 
 test('Brand - page head, header and README use the mark', () => {
   const html = text('index.html');
-  for (const part of ['rel="icon" type="image/svg+xml" href="/favicon.svg"', 'rel="alternate icon" type="image/png" href="/favicon.png"', 'rel="apple-touch-icon" href="/apple-touch-icon.png"', 'property="og:image" content="https://thatsabyte.com/ai-security-nexus/social-card.png"']) {
+  for (const part of ['rel="icon" type="image/svg+xml" href="/favicon.svg"', 'rel="alternate icon" type="image/png" href="/favicon.png"', 'rel="apple-touch-icon" href="/apple-touch-icon.png"', 'property="og:image" content="https://ai-security-nexus.thatsabyte.com/social-card.png"']) {
     assert.ok(html.includes(part), part);
   }
   assert.ok(text('src', 'components', 'SiteHeader.tsx').includes('<Logo '));

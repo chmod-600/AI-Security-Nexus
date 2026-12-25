@@ -1,21 +1,20 @@
 import { defineConfig, triggers } from 'cf/config';
 
-/** Same folder as `BASE` in src/site.ts, without the last slash; tests/build/hosting.test.mjs compares them. */
-const FOLDER = '/ai-security-nexus';
 const ZONE = 'thatsabyte.com';
 
 /**
- * The site is a Worker that only serves files. It answers for one folder of the domain:
- * everything else on thatsabyte.com belongs to other projects, so never widen these routes.
+ * The site is a Worker that only serves files, on a subdomain of its own.
+ * The two routes catch the folder where it was for a few hours on 25 December 2026; the `_redirects`
+ * file sends it here. Everything else on the domain belongs to other projects: never widen them.
  */
 export default defineConfig({
   accountId: '36c0780e4e19f340bdd74c0e4a4e354c',
   worker: {
     name: 'ai-security-nexus',
     compatibilityDate: '2026-12-01',
-    assets: { basePath: FOLDER, htmlHandling: 'force-trailing-slash', notFoundHandling: '404-page' },
-    // The star comes right after the name, so that `/ai-security-nexus?utm_source=…` is ours too
-    triggers: [ZONE, `www.${ZONE}`].map((host) => triggers.fetch({ pattern: `${host}${FOLDER}*`, zone: ZONE })),
+    assets: { htmlHandling: 'force-trailing-slash', notFoundHandling: '404-page' },
+    domains: [`ai-security-nexus.${ZONE}`],
+    triggers: [ZONE, `www.${ZONE}`].map((host) => triggers.fetch({ pattern: `${host}/ai-security-nexus*`, zone: ZONE })),
     workersDev: false,
     previewUrls: false,
   },

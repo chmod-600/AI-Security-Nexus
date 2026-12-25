@@ -54,7 +54,7 @@ When delegating tasks to subagents:
 - **Live Link Verification**: Whenever modifying or adding external URLs, run `npm run test:links` to ensure 100% resolution with HTTP 200 OK.
 - **Dynamic Stats & Project Map**: Auto-generated into `docs/PROJECT_MAP.md` and `docs/AUTO_GENERATED_STATS.json`.
 - **Pre-commit / CI**: `.github/workflows/agent-docs-sync.yml` guarantees documentation freshness on every push and weekly cron.
-- **Deployment**: `.github/workflows/deploy.yml` tests every push to `main` and deploys to Cloudflare Workers (`https://thatsabyte.com/ai-security-nexus/`) when the `CLOUDFLARE_API_TOKEN` secret exists; otherwise run `npm run deploy`. GitHub Pages only redirects.
+- **Deployment**: `.github/workflows/deploy.yml` tests every push to `main` and deploys to Cloudflare Workers (`https://ai-security-nexus.thatsabyte.com/`) when the `CLOUDFLARE_API_TOKEN` secret exists; otherwise run `npm run deploy`. GitHub Pages only redirects.
 - **Process & Shell Lifecycle**: When spawning test environments, dev servers, or debugging shells, always terminate them cleanly upon test completion to avoid lingering background processes that waste system resources.
 
 

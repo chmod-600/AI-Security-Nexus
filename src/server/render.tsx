@@ -106,7 +106,7 @@ export const buildPage = async (page: PageInfo): Promise<DrawnPage> => {
 };
 
 export const buildNotFound = async (): Promise<{ head: string; body: string }> => {
-  const place = placeAt('/');
+  const place = placeAt(`${BASE}404/`);
   const body = await drawPage(place);
   return { body, head: `<title>${escape(pageTitle(place, headingOf(body)))}</title>\n    <meta name="robots" content="noindex" />` };
 };

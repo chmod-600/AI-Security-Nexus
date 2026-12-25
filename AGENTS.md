@@ -35,7 +35,7 @@ The **AI Security Nexus** is a state-of-the-art interactive graphical exploratio
 - **Runtime & Language**: TypeScript 5.2+ (strict mode enabled), React 18
 - **Build System & Dev Server**: Vite 6, PostCSS, Tailwind CSS 3.4
 - **Layout & Icons**: Bootstrap Grid SCSS (for fluid row/col grid systems), Lucide React
-- **Hosting**: Cloudflare Worker with files only, at `https://thatsabyte.com/ai-security-nexus/` (`cloudflare.config.ts`); every page is written as HTML at build time (`scripts/prerender.mjs`)
+- **Hosting**: Cloudflare Worker with files only, at `https://ai-security-nexus.thatsabyte.com/` (`cloudflare.config.ts`); every page is written as HTML at build time (`scripts/prerender.mjs`)
 
 ### Strict TypeScript Guidelines
 - **Zero `any` policy**: Every entity must adhere to interfaces in [`types.ts`](src/types.ts).
@@ -246,11 +246,11 @@ The project includes an automated GitHub Actions workflow ([`.github/workflows/a
 
 ## 9. Hosting & Continuous Operability Mandate
 
-> ⚠️ **CRITICAL DIRECTIVE**: The site is live at `https://thatsabyte.com/ai-security-nexus/` on Cloudflare Workers. It **MUST CONTINUE TO DEPLOY AND RUN WITHOUT DEFECTS AFTER EVERY CHANGE**.
+> ⚠️ **CRITICAL DIRECTIVE**: The site is live at `https://ai-security-nexus.thatsabyte.com/` on Cloudflare Workers. It **MUST CONTINUE TO DEPLOY AND RUN WITHOUT DEFECTS AFTER EVERY CHANGE**.
 
 1. **Only files**: no backend in production. The Worker in [`cloudflare.config.ts`](cloudflare.config.ts) serves `dist/`; use the `cf` CLI, never a Wrangler file.
-2. **One folder of a shared domain**: the rest of `thatsabyte.com` belongs to other projects. Never widen the routes, never change settings of the zone.
-3. **Base path**: `BASE` in `src/site.ts` is the only place for the folder. Use Vite imports or `hrefOf`; never write `/assets/…` by hand.
+2. **A subdomain of a shared domain**: the rest of `thatsabyte.com` belongs to other projects. Never widen the routes, never change settings of the zone.
+3. **Base path**: the site is at the root of its subdomain; `BASE` in `src/site.ts` is the only place to change that. Use Vite imports or `hrefOf`; never write `/assets/…` by hand.
 4. **Search engines and AI assistants**: every page needs one `h1`, a unique title and description, a canonical address, structured data that says only what the page shows, and its full text in the HTML. `tests/build/published-pages.test.mjs` enforces it. Claim no licence, author or endorsement that the source does not state.
 5. **Deploying**: `npm run deploy` from a signed-in computer, or a push to `main` when the `CLOUDFLARE_API_TOKEN` secret exists ([`deploy.yml`](.github/workflows/deploy.yml)). Afterwards open the live site.
 6. **GitHub Pages holds only the redirect** in `old-site/`. Do not publish the site there again: it would be duplicate content.

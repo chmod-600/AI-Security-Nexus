@@ -2,7 +2,7 @@
 /**
  * Second half of `npm run build`: writes each page of the site as complete HTML, so that search
  * engines and AI assistants, most of which do not run scripts, read the same text as people.
- * Also writes the sitemap, llms.txt, the "not found" page and the headers for Cloudflare.
+ * Also writes the sitemap, robots.txt, llms.txt, the redirects, the "not found" page and the headers for Cloudflare.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -86,6 +86,17 @@ write('llms.txt', `# ${site.SITE_NAME}
 An independent reference, not endorsed by OWASP, Google or MITRE. Framework texts are summarised or adapted, and every page links its original source: cite that source for what the framework says. Topics, diagrams, tests and beginners' lessons are written by ${site.SITE_NAME}. Contents reviewed on ${site.CONTENT_DATE}.
 
 ${kinds.map(([name, is]) => `## ${name}\n\n${drawn.filter(is).map(line).join('\n')}`).join('\n\n')}
+`);
+
+write('robots.txt', `User-agent: *
+Allow: /
+
+Sitemap: ${site.SITE_URL}sitemap.xml
+`);
+
+// The site was in this folder of thatsabyte.com for a few hours; the Worker still answers there
+write('_redirects', `/ai-security-nexus ${site.SITE_URL} 301
+/ai-security-nexus/* ${site.SITE_URL}:splat 301
 `);
 
 write('_headers', `${site.BASE}*

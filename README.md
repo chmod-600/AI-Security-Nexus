@@ -4,14 +4,14 @@
 
 <h1 align="center">AI Security Nexus</h1>
 <p align="center"><b>Interactive AI Security Framework Navigator, Threat Modeling & Red-Teaming Test Bible</b></p>
-<p align="center"><a href="https://thatsabyte.com/ai-security-nexus/"><b>thatsabyte.com/ai-security-nexus</b></a></p>
+<p align="center"><a href="https://ai-security-nexus.thatsabyte.com/"><b>ai-security-nexus.thatsabyte.com</b></a></p>
 
 The **AI Security Nexus** is an interactive, graphical exploration of global AI security frameworks. It serves as a dynamic "Security Bible" for AI systems, transforming static documentation from OWASP and Google into a functional navigator for security professionals, auditors, and developers.
 
 ## 🌟 Key Features
 
 ### Start here, for beginners
-Ten short lessons in plain English with exercises, a glossary, and a reading plan for six kinds of system (chatbot, document assistant, agent, MCP server, own model, AI tools made by others). Written by this project: [start here](https://thatsabyte.com/ai-security-nexus/start/).
+Ten short lessons in plain English with exercises, a glossary, and a reading plan for six kinds of system (chatbot, document assistant, agent, MCP server, own model, AI tools made by others). Written by this project: [start here](https://ai-security-nexus.thatsabyte.com/start/).
 
 ### 1. Multi-Framework Intelligence
 Navigate the most influential AI security standards through specialized, color-coded interfaces:
@@ -127,7 +127,7 @@ Changes made: the full text is split into linked pages, long paragraphs are divi
    ```bash
    npm ci
    ```
-3. Start the development server and open `http://127.0.0.1:5173/ai-security-nexus/`:
+3. Start the development server and open `http://127.0.0.1:5173/`:
    ```bash
    npm run dev
    ```
@@ -141,14 +141,14 @@ npm run test:browser  # opens every built page in a real browser
 
 ## 🌐 Hosting
 
-The site is a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) that only serves files, in one folder of the domain: `https://thatsabyte.com/ai-security-nexus/`. The settings are in `cloudflare.config.ts`.
+The site is a [Cloudflare Worker](https://developers.cloudflare.com/workers/static-assets/) that only serves files, on a subdomain of its own: `https://ai-security-nexus.thatsabyte.com/`. The settings are in `cloudflare.config.ts`.
 
-- **Every page is complete HTML.** `npm run build` writes more than 1,000 pages, one for each risk, test, technique, tool, incident and guide page, then `sitemap.xml` and `llms.txt`. Search engines and AI assistants read the same text as people, without running scripts.
+- **Every page is complete HTML.** `npm run build` writes more than 1,000 pages, one for each risk, test, technique, tool, incident and guide page, then `sitemap.xml`, `robots.txt` and `llms.txt`. Search engines and AI assistants read the same text as people, without running scripts.
 - **Deploy from your computer:** sign in once with `npx cf auth login`, then `npm run deploy`.
 - **Deploy from GitHub:** each push to `main` runs all the tests. It also deploys if the repository has a `CLOUDFLARE_API_TOKEN` secret, with permission to edit Workers and the routes of the zone.
-- **Old addresses still work.** GitHub Pages holds only a redirect (`old-site/`), and links such as `#/LLM01:2026` open the right page.
+- **Old addresses still work.** GitHub Pages holds only a redirect (`old-site/`), `thatsabyte.com/ai-security-nexus/` redirects too, and links such as `#/LLM01:2026` open the right page.
 
-To host a copy elsewhere, change `SITE_ORIGIN` and `BASE` in `src/site.ts`, the addresses in `index.html` and `old-site/`, and the account, domain and folder in `cloudflare.config.ts`.
+To host a copy elsewhere, change `SITE_ORIGIN` and `BASE` in `src/site.ts`, the addresses in `index.html` and `old-site/`, and the account and domain in `cloudflare.config.ts`.
 
 ## 🛠 Tech Stack
 - **Framework**: React 18 with TypeScript

@@ -68,7 +68,7 @@ graph TD
 
 ## 2. Component Hierarchy & Navigation Routing
 
-Every page has a real address, such as `/ai-security-nexus/owasp-llm-top-10/llm01-2026-prompt-injection/`.
+Every page has a real address, such as `/owasp-llm-top-10/llm01-2026-prompt-injection/`.
 
 - [`routing.ts`](../src/routing.ts): turns a reference (`#/LLM01:2026`, used by data and components) into the public address, and an address into a `Place` (view, pillar, id). References were the addresses of the site until December 2026, so old links go through the same code.
 - [`routes.generated.ts`](../src/routes.generated.ts): the table of addresses, written by `npm run routes:sync`. An entry keeps its address when its title changes.
@@ -90,6 +90,6 @@ Every page has a real address, such as `/ai-security-nexus/owasp-llm-top-10/llm0
 
 - **Bundling**: Vite 6 transforms React JSX/TSX and PostCSS/Tailwind styles into static assets under `dist/`.
 - **Content Security Policy (CSP)**: Handled at build-time in `vite.config.ts`, injecting strict CSP meta headers to prevent XSS and data exfiltration.
-- **Pages**: `scripts/prerender.mjs` draws every page with [`server/render.tsx`](../src/server/render.tsx) and writes complete HTML with title, description, canonical address and structured data (schema.org), then `sitemap.xml`, `llms.txt`, `404.html` and `_headers`.
+- **Pages**: `scripts/prerender.mjs` draws every page with [`server/render.tsx`](../src/server/render.tsx) and writes complete HTML with title, description, canonical address and structured data (schema.org), then `sitemap.xml`, `robots.txt`, `llms.txt`, `_redirects`, `404.html` and `_headers`.
 - **Base Path**: `BASE` in [`site.ts`](../src/site.ts), used by Vite, the addresses and the Worker.
 - **Hosting**: a Cloudflare Worker with files only ([`cloudflare.config.ts`](../cloudflare.config.ts)).

@@ -22,7 +22,7 @@ npm install --include=dev
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm run dev` | Starts the development server on `http://127.0.0.1:5173/ai-security-nexus/` |
+| `npm run dev` | Starts the development server on `http://127.0.0.1:5173/` |
 | `npm test` | Runs the complete automated test suite (Unit, Functional, Security, Build) |
 | `npm run test:unit` | Runs unit & schema tests (`tests/unit/`) |
 | `npm run test:functional` | Runs functional and routing tests (`tests/functional/`) |
@@ -64,14 +64,14 @@ To provide a focused user experience, the application implements a **Global Doma
 ## 5. Local Development & Live Reloading
 
 1. Run `npm run dev`.
-2. Open `http://127.0.0.1:5173/ai-security-nexus/` in a modern browser.
+2. Open `http://127.0.0.1:5173/` in a modern browser.
 3. Fast-Refresh / HMR will automatically reload React components and SCSS/Tailwind styling changes.
 
 ---
 
 ## 6. Addresses, Hosting & Deployment
 
-The site is a Cloudflare Worker that only serves files, at `https://thatsabyte.com/ai-security-nexus/`. Settings: [`cloudflare.config.ts`](../cloudflare.config.ts). The rest of the domain belongs to other projects: never widen its routes.
+The site is a Cloudflare Worker that only serves files, at `https://ai-security-nexus.thatsabyte.com/`. Settings: [`cloudflare.config.ts`](../cloudflare.config.ts). The rest of `thatsabyte.com` belongs to other projects: never widen its routes.
 
 ### 6.1 Adding a page
 

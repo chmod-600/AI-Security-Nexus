@@ -34,7 +34,7 @@ test('Addresses - every page has one readable address, and it opens that page', 
   assert.ok(rows.length >= 600);
   assert.equal(new Set(rows.map((r) => r.address)).size, rows.length, 'Two pages share an address');
   for (const { view, address, ids } of rows) {
-    assert.match(address, /^\/ai-security-nexus\/[a-z0-9-]+\/[a-z0-9-]+\/$/);
+    assert.match(address, /^\/[a-z0-9-]+\/[a-z0-9-]+\/$/);
     assert.ok(address.length < 140, address);
     const place = placeAt(address);
     assert.deepEqual([place.view, place.id], [view, ids[0]], address);

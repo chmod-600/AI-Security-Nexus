@@ -1,6 +1,6 @@
 name: Test and deploy
 
-# The site is a Cloudflare Worker at https://thatsabyte.com/ai-security-nexus/.
+# The site is a Cloudflare Worker at https://ai-security-nexus.thatsabyte.com/.
 # GitHub Pages only keeps the redirect from the address used until December 2026 (old-site/).
 on:
   push:

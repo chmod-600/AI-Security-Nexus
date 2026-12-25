@@ -70,7 +70,7 @@ test('Routing - links published before the redesign still open the same place', 
 
 test('Routing - new pages survive a round trip through the address bar', () => {
   for (const ref of ['#/topics', '#/topics/supply-chain', '#/frameworks', '#/guides', '#/start', '#/start/plan-rag-build']) assert.deepEqual(placeAt(hrefOf(ref)), parse(ref), ref);
-  assert.equal(hrefOf('#/start/plan-rag-build'), '/ai-security-nexus/start/plan-rag-build/');
+  assert.equal(hrefOf('#/start/plan-rag-build'), '/start/plan-rag-build/');
 });
 
 test('Header - search, theme switch, menu and system filter are operable', () => {

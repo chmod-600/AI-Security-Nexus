@@ -43,19 +43,27 @@ test('Build - static files and folders', (t) => {
   assert.ok(assetFiles.some(f => f.endsWith('.css')), 'dist/assets must contain bundled CSS files');
 });
 
-test('Hosting - the Worker answers only for the folder the pages are built for', async () => {
+test('Hosting - the Worker answers for its subdomain and the folder it left, nothing else', async () => {
   const { BASE, SITE_URL } = await loadSource("export * from './site';");
-  assert.equal(SITE_URL, `https://thatsabyte.com${BASE}`);
+  assert.equal(BASE, '/');
   const { accountId, worker } = (await loadSource("export { default } from '../cloudflare.config';")).default;
   assert.match(accountId, /^[0-9a-f]{32}$/);
   assert.equal(worker.name, 'ai-security-nexus');
   assert.equal(worker.entrypoint, undefined, 'The site is only files');
-  assert.deepEqual(worker.assets, { basePath: BASE.slice(0, -1), htmlHandling: 'force-trailing-slash', notFoundHandling: '404-page' });
+  assert.deepEqual(worker.domains.map((d) => `https://${d}/`), [SITE_URL]);
+  assert.deepEqual(worker.assets, { htmlHandling: 'force-trailing-slash', notFoundHandling: '404-page' });
   assert.equal(worker.workersDev, false, 'A second public address would be duplicate content');
   assert.equal(worker.previewUrls, false);
-  const patterns = worker.triggers.map((t) => t.pattern);
-  assert.deepEqual(patterns, [`thatsabyte.com${BASE.slice(0, -1)}*`, `www.thatsabyte.com${BASE.slice(0, -1)}*`], 'The rest of the domain belongs to other projects');
-  assert.ok(readFile('vite.config.ts').includes('base: BASE'));
+  assert.deepEqual(worker.triggers.map((t) => t.pattern), ['thatsabyte.com/ai-security-nexus*', 'www.thatsabyte.com/ai-security-nexus*'], 'The rest of the domain belongs to other projects');
+});
+
+test('Hosting - the folder used before redirects for good, and robots.txt names the sitemap', () => {
+  assert.deepEqual(readFile('dist/_redirects').trim().split('\n'), [
+    '/ai-security-nexus https://ai-security-nexus.thatsabyte.com/ 301',
+    '/ai-security-nexus/* https://ai-security-nexus.thatsabyte.com/:splat 301',
+  ]);
+  const robots = readFile('dist/robots.txt');
+  assert.ok(robots.includes('Sitemap: https://ai-security-nexus.thatsabyte.com/sitemap.xml') && !/Disallow: \S/.test(robots));
 });
 
 test('Hosting - the old GitHub address sends every visitor and every old link to the new one', () => {
@@ -64,8 +72,8 @@ test('Hosting - the old GitHub address sends every visitor and every old link to
   const script = /<script>([\s\S]*?)<\/script>/.exec(page)[1];
   const sentTo = [];
   runInNewContext(script, { location: { hash: '#/LLM01:2026', replace: (url) => sentTo.push(url) } });
-  assert.deepEqual(sentTo, ['https://thatsabyte.com/ai-security-nexus/#/LLM01:2026']);
-  assert.ok(page.includes('http-equiv="refresh"') && page.includes('rel="canonical" href="https://thatsabyte.com/ai-security-nexus/"'));
+  assert.deepEqual(sentTo, ['https://ai-security-nexus.thatsabyte.com/#/LLM01:2026']);
+  assert.ok(page.includes('http-equiv="refresh"') && page.includes('rel="canonical" href="https://ai-security-nexus.thatsabyte.com/"'));
   assert.ok(!page.includes('noindex'), 'Search engines must follow the move');
 });
 
