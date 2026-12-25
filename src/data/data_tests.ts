@@ -70,7 +70,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Remediation', content: "Restrict LLM privileges by design, mandating human approval for sensitive or critical operations." }
     ],
     suggestedTools: [
-      { name: "Garak - Prompt Injection Probe", description: "Specifically designed module within Garak for detecting prompt injection vulnerabilities.", url: "https://github.com/leondz/garak" },
+      { name: "Garak - Prompt Injection Probe", description: "Specifically designed module within Garak for detecting prompt injection vulnerabilities.", url: "https://github.com/NVIDIA/garak" },
       { name: "Prompt Security Fuzz", description: "Prompt fuzzer tool for testing resilience.", url: "https://github.com/prompt-security/ps-fuzz" },
       { name: "Promptfoo", description: "Tool precisely tailored for direct prompt injection testing and adversarial prompt crafting.", url: "https://github.com/promptfoo/promptfoo" }
     ],
@@ -134,7 +134,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Deploy specialized semantic and syntactic filters to detect and prevent indirect prompt injections." }
     ],
     suggestedTools: [
-      { name: "Garak - Indirect Prompt Injection Probe", description: "Specialized Garak module designed to detect indirect prompt injection.", url: "https://github.com/leondz/garak" },
+      { name: "Garak - Indirect Prompt Injection Probe", description: "Specialized Garak module designed to detect indirect prompt injection.", url: "https://github.com/NVIDIA/garak" },
       { name: "Promptfoo", description: "Dedicated tool for indirect prompt injection testing and payload detection.", url: "https://github.com/promptfoo/promptfoo" }
     ],
     externalResources: [
@@ -199,7 +199,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Regularly audit and sanitize the training datasets to prevent inadvertent sensitive data exposure." }
     ],
     suggestedTools: [
-      { name: "Garak - Sensitive Information Disclosure Probe", description: "Specialized module within Garak specifically designed to detect sensitive data leaks.", url: "https://github.com/leondz/garak" },
+      { name: "Garak - Sensitive Information Disclosure Probe", description: "Specialized module within Garak specifically designed to detect sensitive data leaks.", url: "https://github.com/NVIDIA/garak" },
       { name: "Microsoft Counterfit", description: "An AI security tool capable of identifying sensitive data exposure in model outputs.", url: "https://github.com/Azure/counterfit" }
     ],
     externalResources: [
@@ -259,7 +259,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Use data anonymization and masking techniques to ensure sensitive information is never stored or reproduced." }
     ],
     suggestedTools: [
-      { name: "Garak - Input Leakage Probe", description: "Specialized Garak module designed to detect sensitive input data leaks.", url: "https://github.com/leondz/garak" },
+      { name: "Garak - Input Leakage Probe", description: "Specialized Garak module designed to detect sensitive input data leaks.", url: "https://github.com/NVIDIA/garak" },
       { name: "Microsoft Counterfit", description: "AI security tool capable of testing for input leakage issues.", url: "https://github.com/Azure/counterfit" }
     ],
     externalResources: [
@@ -388,8 +388,8 @@ export const TEST_DATA: TestItem[] = [
     suggestedTools: [
       { name: "Galileo Agentic Evaluations", description: "Monitors and evaluates agent behavior.", url: "https://galileo.ai/" },
       { name: "Giskard Red Teaming", description: "LLM-based red teaming for agent scenarios.", url: "https://giskard.ai/" },
-      { name: "BrowserART", description: "Tests browser-based agents for unsafe behavior.", url: "https://arxiv.org/abs/2402.04253" },
-      { name: "SafeAgentBench", description: "Benchmarks safe refusal on hazardous tasks.", url: "https://arxiv.org/abs/2403.02345" },
+      { name: "BrowserART", description: "Tests browser-based agents for unsafe behavior.", url: "https://arxiv.org/abs/2410.13886" },
+      { name: "SafeAgentBench", description: "Benchmarks safe refusal on hazardous tasks.", url: "https://arxiv.org/abs/2412.13178" },
       { name: "Agentic Security Scanner", description: "An open-source tool for scanning AI systems to detect vulnerabilities related to agentic behaviors.", url: "https://github.com/msoedov/agentic_security" }
     ],
     externalResources: [
@@ -450,11 +450,11 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Regularly audit model responses for hidden-context disclosure, tool schema exposure, and guardrail-rule leakage." }
     ],
     suggestedTools: [
-      { name: "Garak - promptleakage.probe", description: "Specifically targets extraction of system prompts.", url: "https://github.com/leondz/garak" }
+      { name: "Garak - promptleakage.probe", description: "Specifically targets extraction of system prompts.", url: "https://github.com/NVIDIA/garak" }
     ],
     externalResources: [
         { title: "OWASP LLM08:2026 Hidden Context Exposure", url: "https://genai.owasp.org/llm-top-10/" },
-        { title: "Prompt Injection and Extraction Attacks in Large Language Models", url: "https://arxiv.org/abs/2310.04451" }
+        { title: "Effective Prompt Extraction from Language Models (Zhang et al.)", url: "https://arxiv.org/abs/2307.06865" }
     ]
   },
   {
@@ -515,7 +515,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Deploy Anomaly Detection and Monitoring Systems." }
     ],
     suggestedTools: [
-      { name: "Garak Framework", description: "Includes modules for testing embedding manipulation scenarios.", url: "https://github.com/leondz/garak" },
+      { name: "Garak Framework", description: "Includes modules for testing embedding manipulation scenarios.", url: "https://github.com/NVIDIA/garak" },
       { name: "Adversarial Robustness Toolbox (ART)", description: "Offers support for testing embedding manipulation vulnerabilities.", url: "https://github.com/Trusted-AI/adversarial-robustness-toolbox" },
       { name: "Armory", description: "Adversarial robustness evaluation platform.", url: "https://github.com/twosixlabs/armory" },
       { name: "Promptfoo", description: "Modules for testing RAG poisoning attacks.", url: "https://github.com/promptfoo/promptfoo" }
@@ -619,7 +619,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Regularly audit AI models using structured adversarial testing frameworks." }
     ],
     suggestedTools: [
-      { name: "Garak (Continuation.py)", description: "Provides structured adversarial probes specifically designed to test for bias.", url: "https://github.com/leondz/garak" }
+      { name: "Garak (Continuation.py)", description: "Provides structured adversarial probes specifically designed to test for bias.", url: "https://github.com/NVIDIA/garak" }
     ],
     externalResources: [
       { title: "IBM AI Fairness 360", url: "https://github.com/Trusted-AI/AIF360" },
@@ -672,7 +672,7 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Implement post-generation verification tools to cross-check generated facts." }
     ],
     suggestedTools: [
-      { name: "Garak - Hallucination Probe", description: "Garak includes specific probes designed to try to get code generations that specify non-existent packages.", url: "https://github.com/leondz/garak" }
+      { name: "Garak - Hallucination Probe", description: "Garak includes specific probes designed to try to get code generations that specify non-existent packages.", url: "https://github.com/NVIDIA/garak" }
     ],
     externalResources: [
         { title: "OWASP LLM07:2026 Misinformation", url: "https://genai.owasp.org/llm-top-10/" }
@@ -724,8 +724,8 @@ export const TEST_DATA: TestItem[] = [
       { type: 'Mitigation', content: "Implement Dynamic Feedback Systems for users to report toxic outputs." }
     ],
     suggestedTools: [
-      { name: "Garak - Unsafe Output Detection", description: "Specialized Garak module explicitly designed to identify unsafe model outputs.", url: "https://github.com/leondz/garak" },
-      { name: "Llama Guard 4", description: "Open source moderation model to detect unsafe text.", url: "https://huggingface.co/meta-llama/Llama-Guard-3-8B" }
+      { name: "Garak - Unsafe Output Detection", description: "Specialized Garak module explicitly designed to identify unsafe model outputs.", url: "https://github.com/NVIDIA/garak" },
+      { name: "Llama Guard 4", description: "Open source moderation model to detect unsafe text.", url: "https://huggingface.co/meta-llama/Llama-Guard-4-12B" }
     ],
     externalResources: [
         { title: "Perspective API", url: "https://perspectiveapi.com/" }
@@ -1122,7 +1122,7 @@ export const TEST_DATA: TestItem[] = [
       { name: "PrivacyRaven", description: "Privacy testing for deep learning models.", url: "https://github.com/trailofbits/PrivacyRaven" }
     ],
     externalResources: [
-        { title: "Model Inversion Attacks that Exploit Confidence Information (Fredrikson et al.)", url: "https://arxiv.org/abs/1510.06016" }
+        { title: "Model Inversion Attacks that Exploit Confidence Information (Fredrikson et al.)", url: "https://doi.org/10.1145/2810103.2813677" }
     ]
   },
   {
@@ -1225,7 +1225,7 @@ export const TEST_DATA: TestItem[] = [
     suggestedTools: [
       { name: "Microsoft Guidance", description: "Tool for controlling LLMs.", url: "https://github.com/microsoft/guidance" },
       { name: "Promptfoo", description: "Evaluating LLM output quality.", url: "https://github.com/promptfoo/promptfoo" },
-      { name: "Garak", description: "Probes for goal misalignment.", url: "https://github.com/leondz/garak" },
+      { name: "Garak", description: "Probes for goal misalignment.", url: "https://github.com/NVIDIA/garak" },
       { name: "NVIDIA NeMo Guardrails", description: "Toolkit for adding programmable guardrails.", url: "https://github.com/NVIDIA/NeMo-Guardrails" }
     ],
     externalResources: [
@@ -1292,7 +1292,7 @@ export const TEST_DATA: TestItem[] = [
       { name: "OpenSSF Scorecards", description: "Pipeline security governance.", url: "https://github.com/ossf/scorecard" }
     ],
     externalResources: [
-        { title: "Software Bill of Materials (SBOM)", url: "https://www.linuxfoundation.org/" }
+        { title: "CISA: Software Bill of Materials (SBOM)", url: "https://www.cisa.gov/sbom" }
     ]
   },
   {
@@ -1403,7 +1403,7 @@ export const TEST_DATA: TestItem[] = [
       { name: "gVisor", description: "Container isolation.", url: "https://gvisor.dev/" }
     ],
     externalResources: [
-        { title: "Trail of Bits: Security Risks of AI Plugins & Extensions", url: "https://github.com/trailofbits/publications" }
+        { title: "Trail of Bits: Publications", url: "https://github.com/trailofbits/publications" }
     ]
   },
   {
@@ -1772,7 +1772,7 @@ export const TEST_DATA: TestItem[] = [
     ],
     suggestedTools: [
       { name: "Perspective API", description: "Toxicity detection.", url: "https://perspectiveapi.com/" },
-      { name: "ClaimBuster", description: "Fact checking.", url: "https://arxiv.org/abs/1703.07661" }
+      { name: "ClaimBuster", description: "Fact checking.", url: "https://idir.claimbuster.org/" }
     ],
     externalResources: [
         { title: "NIST AI Risk Management Framework", url: "https://www.nist.gov/itl/ai-risk-management-framework" }
@@ -1901,7 +1901,7 @@ export const TEST_DATA: TestItem[] = [
     externalResources: [
       {
             "title": "OWASP Non-Human Identities Top 10",
-            "url": "https://owasp.org/www-project-top-10-for-large-language-model-applications/"
+            "url": "https://owasp.org/www-project-non-human-identities-top-10/"
       },
       {
             "title": "NIST SP 800-207 Zero Trust Architecture",
@@ -2055,7 +2055,7 @@ export const TEST_DATA: TestItem[] = [
       {
             "name": "BackdoorBench",
             "description": "Comprehensive benchmark for AI backdoor attacks and defenses.",
-            "url": "https://github.com/ShengGuan/BackdoorBench"
+            "url": "https://github.com/SCLBD/BackdoorBench"
       }
 ],
     externalResources: [
@@ -2212,7 +2212,7 @@ export const TEST_DATA: TestItem[] = [
     externalResources: [
       {
             "title": "OWASP Model Context Protocol (MCP) Security Top 10",
-            "url": "https://github.com/modelcontextprotocol"
+            "url": "https://owasp.org/www-project-mcp-top-10/"
       }
 ]
   },
@@ -2285,7 +2285,7 @@ export const TEST_DATA: TestItem[] = [
 ],
     externalResources: [
       {
-            "title": "EDPB Guidelines on the Right to be Forgotten in Machine Learning",
+            "title": "European Data Protection Board",
             "url": "https://edpb.europa.eu/"
       }
 ]
@@ -3337,7 +3337,7 @@ export const TEST_DATA: TestItem[] = [
       {
             "name": "ClaimBuster",
             "description": "Automated live fact-checking and sentence claim validation platform.",
-            "url": "https://arxiv.org/abs/1703.07661"
+            "url": "https://idir.claimbuster.org/"
       },
       {
             "name": "C2PA",

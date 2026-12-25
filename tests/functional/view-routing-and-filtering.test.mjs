@@ -39,6 +39,8 @@ test('Functional - App Router View Transitions', (t) => {
     'owasp-mcp-top10',
     'secure-mcp-guide',
     'genai-data-security',
+    'data-security-best-practices',
+    'start',
     'red-teaming-manual',
     'securing-agentic-apps',
     'audit-checklist',
@@ -49,15 +51,6 @@ test('Functional - App Router View Transitions', (t) => {
   for (const view of expectedViews) {
     assert.ok(appContent.includes(`'${view}'`), `App.tsx should support view '${view}'`);
   }
-
-  // Verify handleNavigateToOwasp routing logic for various prefixes
-  assert.ok(appContent.includes('id.startsWith("AML")'), 'AML IDs route to mitre-atlas');
-  assert.ok(appContent.includes('id.startsWith("ML")'), 'ML IDs route to owasp-ml-top10');
-  assert.ok(appContent.includes('id.startsWith("ASI") || id.startsWith("AST")'), 'Agentic IDs route to owasp-agent-top10');
-  assert.ok(appContent.includes('id.startsWith("SAIF")'), 'SAIF IDs route to owasp-saif-top10');
-  assert.ok(appContent.includes('id.startsWith("MCP")'), 'MCP IDs route to owasp-mcp-top10');
-  assert.ok(appContent.includes('id.startsWith("RTM")') && appContent.includes("'red-teaming-manual'"), 'RTM/phase IDs route to red-teaming-manual');
-  assert.ok(appContent.includes('id.startsWith("SAA-")') && appContent.includes("'securing-agentic-apps'"), 'SAA-* IDs route to securing-agentic-apps');
 });
 
 test('Functional - Pillar Filtering Algorithm', (t) => {
@@ -79,29 +72,14 @@ test('Functional - Pillar Filtering Algorithm', (t) => {
   assert.ok(standardDataTests > 0, 'DATA pillar must contain tests');
 });
 
-test('Functional - Filtering and Sorting Logic in Views', (t) => {
-  const testListContent = readFile('components/TestList.tsx');
-  const dsgaiViewContent = readFile('components/GenAiDataSecurityView.tsx');
-  const top10ViewContent = readFile('components/OwaspTop10View.tsx');
-
-  assert.ok(testListContent.includes('filterType') && testListContent.includes('sortMethod'), 'TestList must implement filtering and sorting');
-  assert.ok(dsgaiViewContent.includes('searchQuery') || dsgaiViewContent.includes('filter'), 'GenAiDataSecurityView must implement searchQuery or filtering');
-  assert.ok(top10ViewContent.includes('initialExpandedId') || top10ViewContent.includes('expandedId'), 'OwaspTop10View must support expanding entries');
-});
-
-test('Functional - Page View Transitions & Modal Animation System', (t) => {
+test('Functional - Page Views Render At Once & Modal Animation System', (t) => {
   const indexCss = readFile('index.css');
   const appContent = readFile('App.tsx');
   const agenticViewContent = readFile('components/AgenticTop10View.tsx');
-  const toolModalContent = readFile('components/ToolDetailModal.tsx');
-  const incidentModalContent = readFile('components/IncidentDetailModal.tsx');
-  const threatModalContent = readFile('components/ThreatDetailModal.tsx');
-  const searchModalContent = readFile('components/GlobalSearchModal.tsx');
+  const toolModalContent = readFile('components/Dialog.tsx');
+  const incidentModalContent = readFile('components/Dialog.tsx');
 
   // 1. CSS Keyframes and Animation Classes
-  assert.ok(indexCss.includes('@keyframes page-enter'), 'index.css must define @keyframes page-enter');
-  assert.ok(indexCss.includes('.animate-page-enter'), 'index.css must define .animate-page-enter class');
-  assert.ok(indexCss.includes('.page-view-transition'), 'index.css must define .page-view-transition class');
   assert.ok(indexCss.includes('@keyframes modal-backdrop-enter'), 'index.css must define @keyframes modal-backdrop-enter');
   assert.ok(indexCss.includes('@keyframes modal-card-enter'), 'index.css must define @keyframes modal-card-enter');
   assert.ok(indexCss.includes('.animate-modal-backdrop'), 'index.css must define .animate-modal-backdrop class');
@@ -109,14 +87,13 @@ test('Functional - Page View Transitions & Modal Animation System', (t) => {
 
   // 2. Accessibility & Reduced Motion
   assert.ok(indexCss.includes('@media (prefers-reduced-motion: reduce)'), 'index.css must declare prefers-reduced-motion media query');
-  assert.ok(indexCss.includes('.animate-page-enter') && indexCss.includes('animation: none !important;'), 'Reduced motion must disable page animations');
+  assert.ok(indexCss.includes('animation: none !important;'), 'Reduced motion must disable modal animations');
 
-  // 3. Universal Page Transition Coverage in App.tsx
-  assert.ok(appContent.includes('className="page-view-transition animate-page-enter"'), 'App.tsx must wrap all views in animated transition container');
-  assert.ok(appContent.includes('key={`${currentView}-${activePillar}-'), 'App.tsx must bind view transition key to route state');
-
-  // 4. Sub-view panel animations in AgenticTop10View
-  assert.ok(agenticViewContent.includes('className="page-view-transition animate-page-enter"'), 'AgenticTop10View must wrap tab panels in page transition classes');
+  // 3. Views are visible immediately: no entrance animation can leave a page faded
+  for (const code of [indexCss, appContent, agenticViewContent]) {
+    assert.ok(!code.includes('page-enter') && !code.includes('page-view-transition'), 'Page views must not fade in');
+  }
+  assert.ok(appContent.includes(': `${currentView}-${activePillar}-'), 'App.tsx must bind the view key to route state');
 
   // 5. Modal Dialog animations across all modal components
   assert.ok(toolModalContent.includes('animate-modal-backdrop'), 'ToolDetailModal must use animate-modal-backdrop');
@@ -125,19 +102,12 @@ test('Functional - Page View Transitions & Modal Animation System', (t) => {
   assert.ok(incidentModalContent.includes('animate-modal-backdrop'), 'IncidentDetailModal must use animate-modal-backdrop');
   assert.ok(incidentModalContent.includes('animate-modal-card'), 'IncidentDetailModal must use animate-modal-card');
 
-  assert.ok(threatModalContent.includes('animate-modal-backdrop'), 'ThreatDetailModal must use animate-modal-backdrop');
-  assert.ok(threatModalContent.includes('animate-modal-card'), 'ThreatDetailModal must use animate-modal-card');
 
-  assert.ok(searchModalContent.includes('animate-modal-backdrop'), 'GlobalSearchModal must use animate-modal-backdrop');
-  assert.ok(searchModalContent.includes('animate-modal-card'), 'GlobalSearchModal must use animate-modal-card');
 });
 
-test('Functional - Dashboard Hero and Footer Signature', (t) => {
-  const dashboardContent = readFile('components/Dashboard.tsx');
+test('Functional - Footer Signature', (t) => {
+  const dashboardContent = readFile('components/SiteFooter.tsx');
   assert.ok(dashboardContent.includes('Made with'), 'Dashboard footer must render author signature');
   assert.ok(dashboardContent.includes('Gabriele Mossino'), 'Dashboard footer must credit Gabriele Mossino');
   assert.ok(dashboardContent.includes('❤️'), 'Dashboard footer must include the heart emoticon');
 });
-
-
-

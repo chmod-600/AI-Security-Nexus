@@ -34,7 +34,7 @@ export const OWASP_TOP_10_DATA: OwaspTop10Entry[] = [
       { title: "OWASP LLM01:2026 Prompt Injection", url: OWASP_2026_REFERENCE }
     ],
     suggestedTools: [
-      { name: "garak", description: "LLM vulnerability scanner with prompt-injection and jailbreak probes.", url: "https://github.com/NVIDIA/garak", cost: "Free tier / $0.20/100k req", type: "Local" },
+      { name: "garak", description: "LLM vulnerability scanner with prompt-injection and jailbreak probes.", url: "https://github.com/NVIDIA/garak", cost: "Free", type: "Local" },
       { name: "promptfoo", description: "Adversarial prompt testing and regression suite for LLM applications.", url: "https://github.com/promptfoo/promptfoo", cost: "Free OSS / $50/mo (Team)", type: "Local" },
       { name: "PyRIT", description: "Microsoft's open-source framework for automated LLM red teaming.", url: "https://github.com/microsoft/pyrit", cost: "Free", type: "Local" }
     ]

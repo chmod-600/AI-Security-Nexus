@@ -2,57 +2,41 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 
-const ROOT_DIR = process.cwd();
+const root = process.cwd();
+const read = (...p) => fs.readFileSync(path.join(root, ...p));
+const text = (...p) => read(...p).toString('utf8');
 
-test('Brand Assets - Icon Files Exist and Are Valid', () => {
-  const iconPngPath = path.join(ROOT_DIR, 'public', 'icon.png');
-  const faviconSvgPath = path.join(ROOT_DIR, 'public', 'favicon.svg');
-  const faviconPngPath = path.join(ROOT_DIR, 'public', 'favicon.png');
-  const appleTouchPath = path.join(ROOT_DIR, 'public', 'apple-touch-icon.png');
+/** Width and height from the header of a PNG file. */
+const pngSize = (name) => {
+  const b = read('public', name);
+  assert.equal(b.toString('latin1', 1, 4), 'PNG', `${name} must be a PNG`);
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+};
 
-  assert.ok(fs.existsSync(iconPngPath), 'public/icon.png must exist');
-  assert.ok(fs.existsSync(faviconSvgPath), 'public/favicon.svg must exist');
-  assert.ok(fs.existsSync(faviconPngPath), 'public/favicon.png must exist');
-  assert.ok(fs.existsSync(appleTouchPath), 'public/apple-touch-icon.png must exist');
-
-  const iconStat = fs.statSync(iconPngPath);
-  const svgStat = fs.statSync(faviconSvgPath);
-  assert.ok(iconStat.size > 10000, 'icon.png must be a high-resolution asset (>10KB)');
-  assert.ok(svgStat.size > 10000, 'favicon.svg must contain embedded high-fidelity data (>10KB)');
+test('Brand - the mark has the same outlines everywhere it is drawn', () => {
+  const outlines = (s) => [...s.matchAll(/['"](M\d+ \d+ [\dVHLZ ]+Z)['"]/g)].map((m) => m[1]);
+  const logo = outlines(text('src', 'components', 'Logo.tsx'));
+  assert.equal(logo.length, 2);
+  assert.deepEqual(outlines(text('public', 'favicon.svg')), logo);
+  assert.deepEqual(outlines(text('index.html')), logo);
 });
 
-test('Brand Assets - Favicon SVG Pixel-to-Pixel SHA-256 Fidelity with Real Logo', () => {
-  const iconPng = fs.readFileSync(path.join(ROOT_DIR, 'public', 'icon.png'));
-  const iconSha256 = crypto.createHash('sha256').update(iconPng).digest('hex');
-
-  const svgContent = fs.readFileSync(path.join(ROOT_DIR, 'public', 'favicon.svg'), 'utf8');
-  assert.ok(svgContent.includes('<svg'), 'favicon.svg must contain valid SVG tag');
-  assert.ok(svgContent.includes('<image'), 'favicon.svg must contain <image> embedding tag');
-
-  const match = svgContent.match(/href="data:image\/png;base64,([^"]+)"/);
-  assert.ok(match && match[1], 'favicon.svg must embed valid base64 PNG data');
-
-  const extractedPng = Buffer.from(match[1], 'base64');
-  const extractedSha256 = crypto.createHash('sha256').update(extractedPng).digest('hex');
-
-  assert.strictEqual(
-    extractedSha256,
-    iconSha256,
-    `favicon.svg embedded data must match public/icon.png bit-for-bit (Expected ${iconSha256}, got ${extractedSha256})`
-  );
+test('Brand - raster icons have the size their use needs and stay light', () => {
+  const sizes = { 'favicon.png': [48, 48], 'apple-touch-icon.png': [180, 180], 'icon.png': [512, 512], 'social-card.png': [1200, 630] };
+  for (const [name, size] of Object.entries(sizes)) {
+    assert.deepEqual(pngSize(name), size, name);
+    assert.ok(read('public', name).length < 100_000, `${name} is too heavy`);
+  }
+  assert.ok(!text('public', 'favicon.svg').includes('<image'), 'favicon.svg must be a vector drawing');
 });
 
-test('Brand Assets - HTML & React Component Integrations', () => {
-  const indexHtml = fs.readFileSync(path.join(ROOT_DIR, 'index.html'), 'utf8');
-  assert.ok(indexHtml.includes('rel="icon" type="image/svg+xml" href="./favicon.svg"'), 'index.html must reference favicon.svg');
-  assert.ok(indexHtml.includes('rel="alternate icon" type="image/png" href="./icon.png"'), 'index.html must reference icon.png');
-  assert.ok(indexHtml.includes('rel="apple-touch-icon" href="./icon.png"'), 'index.html must reference apple-touch-icon');
-
-  const sidebarContent = fs.readFileSync(path.join(ROOT_DIR, 'src', 'components', 'Sidebar.tsx'), 'utf8');
-  assert.ok(sidebarContent.includes('favicon.svg'), 'Sidebar.tsx must render the official brand emblem');
-
-  const appContent = fs.readFileSync(path.join(ROOT_DIR, 'src', 'App.tsx'), 'utf8');
-  assert.ok(appContent.includes('favicon.svg'), 'App.tsx mobile header must render the official brand emblem');
+test('Brand - page head, header and README use the mark', () => {
+  const html = text('index.html');
+  for (const part of ['rel="icon" type="image/svg+xml" href="/favicon.svg"', 'rel="alternate icon" type="image/png" href="/favicon.png"', 'rel="apple-touch-icon" href="/apple-touch-icon.png"', 'property="og:image" content="https://thatsabyte.com/ai-security-nexus/social-card.png"']) {
+    assert.ok(html.includes(part), part);
+  }
+  assert.ok(text('src', 'components', 'SiteHeader.tsx').includes('<Logo '));
+  assert.ok(text('src', 'App.tsx').includes('<SiteHeader'));
+  assert.ok(text('README.md').includes('./public/icon.png'));
 });

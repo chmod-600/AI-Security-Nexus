@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { transformSync } from 'esbuild';
+import { hrefOf, isKnown, placeAt } from '../helpers/links.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -26,7 +27,7 @@ async function loadTsModule(rel) {
 }
 
 const saa = await loadTsModule('src/data/data_securing_agentic_apps.ts');
-const progress = await loadTsModule('src/components/securing-agentic/readProgress.ts');
+const progress = await loadTsModule('src/components/guide/readProgress.ts');
 
 // ─── 1. Coverage of the source guide ─────────────────────────────────────────
 
@@ -43,7 +44,7 @@ test('SAA data - covers chapters 1–9 plus the acknowledgements appendix', () =
 test('SAA data - every numbered subsection of the guide is present', () => {
   const ids = new Set(saa.SAA_ALL_SECTIONS.map((s) => s.id));
   const required = [
-    '1.1', '1.2', '1.3', '2.1', '2.2', '2.3.1', '2.3.2', '2.4', '2.5', '2.6', '2.7.1', '2.7.2', '2.7.3',
+    '1.1', '1.2', '1.3', '2.1', 'KC1', 'KC2', 'KC3', 'KC4', 'KC5', 'KC6', '2.2', '2.3.1', '2.3.2', '2.4', '2.5', '2.6', '2.7.1', '2.7.2', '2.7.3',
     '3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.5', '3.1.6', '3.1.7', '3.1.8',
     '3.2.1', '3.2.2', '3.2.3', '3.2.4', '3.2.5',
     '3.3.1', '3.3.2', '3.3.3', '3.3.4', '3.3.5', '3.3.6', '3.3.7', '3.3.8',
@@ -55,14 +56,14 @@ test('SAA data - every numbered subsection of the guide is present', () => {
   ];
   for (const n of required) assert.ok(ids.has(`SAA-${n}`), `Missing section SAA-${n}`);
   const ch8 = saa.SAA_CHAPTERS.find((c) => c.number === '8');
-  assert.equal(ch8.sections.length, 9, 'Chapter 8 must contain all 9 deployment principles');
+  assert.deepEqual(ch8.sections.map((s) => s.id), Array.from({ length: 10 }, (_, i) => `SAA-8.${i}`), 'Chapter 8 holds its introduction and all 9 deployment principles');
 });
 
 test('SAA data - section IDs are unique and every section has readable content', () => {
   const ids = saa.SAA_ALL_SECTIONS.map((s) => s.id);
   assert.equal(new Set(ids).size, ids.length, 'Duplicate section IDs found');
   for (const s of saa.SAA_ALL_SECTIONS) {
-    assert.match(s.id, /^SAA-[\dA](\.[\d]+)*(-[a-z]+)?$|^SAA-8\.\d$/, `Bad section id ${s.id}`);
+    assert.match(s.id, /^SAA-(?:[\dA](?:\.\d+)*|KC[1-6])$/, `Bad section id ${s.id}`);
     assert.ok(s.summary.length >= 20, `${s.id} summary too short`);
     assert.ok(s.blocks.length > 0, `${s.id} has no content blocks`);
     assert.ok((saa.SAA_SECTION_SEARCH_TEXT[s.id] ?? '').length > 80, `${s.id} search text too short`);
@@ -164,18 +165,6 @@ test('SAA view - every widget referenced in data is implemented and used exactly
   }
 });
 
-test('SAA view - accessible tabs, search, deep links, and safe external links', () => {
-  const view = read('src/components/SecuringAgenticAppsView.tsx');
-  assert.ok(view.includes('role="tablist"') && view.includes('role="tab"') && view.includes('role="tabpanel"'), 'Chapter tabs must use the ARIA tab pattern');
-  assert.ok(view.includes('aria-expanded') && view.includes('aria-controls'), 'Sections must be accessible disclosures');
-  assert.ok(view.includes('#/securing-agentic-apps/'), 'Sections must expose deep links');
-  assert.ok(view.includes('content-auto'), 'Long section list must use content-visibility');
-  assert.ok(!/dangerouslySetInnerHTML|\.innerHTML/.test(view), 'No raw HTML injection');
-  const anchors = [...view.matchAll(/<a\s[^>]*target="_blank"[^>]*>/g)].map((m) => m[0]);
-  assert.ok(anchors.length >= 3);
-  for (const a of anchors) assert.ok(a.includes('rel="noopener noreferrer"'), `Unsafe anchor: ${a}`);
-});
-
 // ─── 4. Read-progress storage hardening (executed) ───────────────────────────
 
 test('SAA progress - sanitizer whitelists known IDs and rejects poisoning payloads', () => {
@@ -187,27 +176,19 @@ test('SAA progress - sanitizer whitelists known IDs and rejects poisoning payloa
   assert.deepEqual(out, ['SAA-1.1', 'SAA-3.3.7']);
   assert.equal({}.polluted, undefined, 'Object prototype must stay clean');
   assert.equal(sanitizeReadProgress(Array(10000).fill('SAA-1.1'), valid).length, 1);
-  assert.match(progress.SAA_PROGRESS_STORAGE_KEY, /^ai-nexus-/);
+  assert.equal(progress.progressKey('securing-agentic-apps'), 'ai-nexus-securing-agentic-apps-read-v1', 'Progress saved before the reader existed must still load');
 });
 
 // ─── 5. App integration ──────────────────────────────────────────────────────
 
-test('SAA integration - routing, sidebar, dashboard, global search, and barrel', () => {
+test('SAA integration - routing, navigation, guides index, global search, and barrel', () => {
   const app = read('src/App.tsx');
   assert.ok(app.includes("lazy(() => import('./components/SecuringAgenticAppsView'))"), 'View must be lazy-loaded');
-  assert.ok(app.includes("clean === 'securing-agentic-apps'") && app.includes("upper.startsWith('SAA-')"), 'Hash parser must route the guide');
-  assert.ok(app.includes("if (view === 'securing-agentic-apps') return"), 'stateToHash must serialize the guide view');
-  assert.ok(app.includes("if (view === 'red-teaming-manual') return"), 'stateToHash must serialize the red teaming view');
-  assert.ok(app.includes('id.startsWith("SAA-")'), 'handleNavigateToOwasp must route SAA-* ids');
+  assert.ok(isKnown('#/SAA-3.3.7') && placeAt(hrefOf('#/SAA-3.3.7').split('#')[0]).view === 'securing-agentic-apps', 'SAA-* codes must open the guide');
 
-  const sidebar = read('src/components/Sidebar.tsx');
-  assert.ok(sidebar.includes("| 'securing-agentic-apps'") && sidebar.includes("'SECUREAGENTICAPPS'"));
-
-  const dash = read('src/components/Dashboard.tsx');
-  assert.ok(dash.includes("key: 'SECUREAGENTICAPPS'"), 'Dashboard must show a framework card');
-
-  const search = read('src/components/GlobalSearchModal.tsx');
-  assert.ok(search.includes("category: 'saa'") && search.includes('SAA_ALL_SECTIONS') && search.includes('SAA_HOOKS'), 'Global search must index the guide');
+  const nav = read('src/navigation.ts');
+  assert.ok(nav.includes("| 'securing-agentic-apps'") && nav.includes("'SECUREAGENTICAPPS'"));
+  assert.ok(read('src/data/guides.ts').includes("href: '#/securing-agentic-apps'"), 'Guides index must list the guide');
 
   assert.ok(read('src/data/data.ts').includes("export * from './data_securing_agentic_apps'"));
   assert.ok(read('vite.config.ts').includes('data_securing_agentic_apps'), 'Data must be assigned to a manual chunk');

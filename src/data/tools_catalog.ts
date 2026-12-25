@@ -1,7 +1,7 @@
 import { SecurityTool } from '../types';
 
 const PROMPT_INJECTION_TOOLS: SecurityTool[] = [
-  { name: "garak", description: "LLM vulnerability scanner with prompt-injection probes.", url: "https://github.com/NVIDIA/garak", cost: "~$30k - $75k/yr (Enterprise)", type: "Local", category: "Offensive" },
+  { name: "garak", description: "LLM vulnerability scanner with prompt-injection probes.", url: "https://github.com/NVIDIA/garak", cost: "Free", type: "Local", category: "Offensive" },
   { name: "PyRIT", description: "Microsoft open-source LLM red teaming automation framework.", url: "https://github.com/microsoft/pyrit", cost: "Free", type: "Local", category: "Offensive" },
   { name: "promptfoo", description: "Adversarial prompt testing and regression suite for LLM apps.", url: "https://github.com/promptfoo/promptfoo", cost: "Free OSS / $50/mo (Team)", type: "Local", category: "Both" },
   { name: "OpenAI Evals", description: "Evaluation framework to test LLM behaviors and safety.", url: "https://github.com/openai/evals", cost: "Free", type: "Local", category: "Both" },

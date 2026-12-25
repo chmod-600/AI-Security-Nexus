@@ -1,8 +1,14 @@
-name: Deploy to GitHub Pages
+name: Test and deploy
 
+# The site is a Cloudflare Worker at https://thatsabyte.com/ai-security-nexus/.
+# GitHub Pages only keeps the redirect from the address used until December 2026 (old-site/).
 on:
   push:
     branches: [main, master]
+  workflow_run:
+    # Its commits do not start other workflows, so the new data would never be published
+    workflows: ["MITRE ATLAS Automated Synchronization"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -15,38 +21,54 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
+  site:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      CF_SEND_TELEMETRY: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v7
-      - name: Configure Pages
-        id: pages
-        uses: actions/configure-pages@v6
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: 'npm'
       - name: Install dependencies
         run: npm ci
-      - name: Build Production Bundle
+      - name: Build
         run: npm run build
-        env:
-          BASE_PATH: ${{ steps.pages.outputs.base_path }}
       - name: Run Full Test Suite (Unit, Functional, Security, Build)
         run: npm test
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: dist
+      - name: Open the pages in a real browser
+        run: npm run test:browser
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::The site was tested but not deployed: add the CLOUDFLARE_API_TOKEN secret, or run 'npm run deploy' on your computer."
+          else
+            npx cf deploy ./dist
+          fi
 
-  deploy:
-    needs: build
+  redirect:
+    if: github.event_name != 'workflow_run'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+      - name: Upload the redirect from the old address
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: old-site
+      - name: Publish it on GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

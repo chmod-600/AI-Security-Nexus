@@ -7,7 +7,7 @@
 
 ## 1. Prerequisites & Environment Setup
 
-- **Node.js**: `v18+` or `v20.x` (see [`.nvmrc`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/.nvmrc))
+- **Node.js**: `v18+` or `v20.x` (see [`.nvmrc`](../.nvmrc))
 - **Package Manager**: `npm` (v10+)
 
 ### Clean Installation
@@ -22,16 +22,19 @@ npm install --include=dev
 
 | Command | Purpose |
 | :--- | :--- |
-| `npm run dev` | Starts Vite local development server on `http://127.0.0.1:5173` |
+| `npm run dev` | Starts the development server on `http://127.0.0.1:5173/ai-security-nexus/` |
 | `npm test` | Runs the complete automated test suite (Unit, Functional, Security, Build) |
 | `npm run test:unit` | Runs unit & schema tests (`tests/unit/`) |
 | `npm run test:functional` | Runs functional and routing tests (`tests/functional/`) |
 | `npm run test:security` | Runs CSP and payload security tests (`tests/security/`) |
-| `npm run test:build` | Runs build & GitHub Pages compatibility tests (`tests/build/`) |
+| `npm run test:build` | Checks the built pages (HTML, titles, links, sitemap) and the hosting (`tests/build/`) |
+| `npm run test:browser` | Opens every built page in a real browser, then links, history, old addresses and search (`tests/browser/`) |
 | `npm run test:data` | Executes data schema & referential integrity validation |
 | `npm run docs:sync` | Updates `docs/PROJECT_MAP.md` and `docs/AUTO_GENERATED_STATS.json` |
 | `npm run docs:check`| CI verification that dynamic documentation matches data catalogs |
-| `npm run build` | Compiles TypeScript (`tsc`) and builds production SPA to `dist/` |
+| `npm run build` | Checks addresses and types, bundles, then writes every page as HTML in `dist/` |
+| `npm run routes:sync` | Gives an address to new entries (`src/routes.generated.ts`); published addresses never change |
+| `npm run deploy` | Builds and publishes on Cloudflare Workers |
 | `npm run preview` | Previews the production build locally |
 
 ---
@@ -42,7 +45,7 @@ The AI Security Nexus acts as a consolidated browser for multiple distinct AI fr
 To provide a focused user experience, the application implements a **Global Domain Filtering** pattern.
 
 - **State Management**: The central state `globalDomain` of type `GlobalDomain` (defined in `types.ts`) is maintained in `App.tsx`.
-- **Prop Drilling Contract**: Any view component that renders aggregated cross-domain data (e.g., `Dashboard`, `ToolsDirectoryView`, `ThreatModelling`) MUST accept the `globalDomain: GlobalDomain` prop.
+- **Prop Drilling Contract**: Any view component that renders aggregated cross-domain data (e.g., `AuditChecklistView`, `ToolsDirectoryView`, `ThreatModelling`) MUST accept the `globalDomain: GlobalDomain` prop.
 - **Local Filtering**: View components MUST use `useMemo` hooks to filter their respective data structures based on the `globalDomain` (e.g., `if (globalDomain === 'LLM') return ...`).
 - **Testing Requirement**: New cross-domain views MUST be added to the assertions in `tests/functional/global-domain-filtering.test.mjs` to ensure the filter propagates without regression.
 
@@ -61,43 +64,37 @@ To provide a focused user experience, the application implements a **Global Doma
 ## 5. Local Development & Live Reloading
 
 1. Run `npm run dev`.
-2. Open `http://127.0.0.1:5173` in a modern browser.
+2. Open `http://127.0.0.1:5173/ai-security-nexus/` in a modern browser.
 3. Fast-Refresh / HMR will automatically reload React components and SCSS/Tailwind styling changes.
 
 ---
 
-## 6. GitHub Pages Deployment & Continuous Operability
+## 6. Addresses, Hosting & Deployment
 
-The application is deployed as a **GitHub Pages** static website:
-- **Primary CI/CD Workflow**: [`.github/workflows/deploy.yml`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/.github/workflows/deploy.yml)
-- **Secondary Deployment Workflow**: [`.github/workflows/deploy-gh-pages.yml`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/.github/workflows/deploy-gh-pages.yml)
-- **Deployment Trigger**: Any push to `main` or `master`.
-- **Target Output Directory**: `dist/`
+The site is a Cloudflare Worker that only serves files, at `https://thatsabyte.com/ai-security-nexus/`. Settings: [`cloudflare.config.ts`](../cloudflare.config.ts). The rest of the domain belongs to other projects: never widen its routes.
 
-### 6.1 Maintaining Continuous GitHub Pages Compatibility
+### 6.1 Adding a page
 
-Every update made to the codebase must preserve full compatibility with GitHub Pages:
+1. Data and components name a page by reference: `#/LLM01:2026`, `#/tools/garak`. Draw links with `HashLink`, which writes the public address. Never write a public address by hand.
+2. After adding an entry, a test or a guide page, run `npm run routes:sync` and commit `src/routes.generated.ts`. The build stops if the table is out of date.
+3. Titles come from `src/pageTitle.ts`. Descriptions, breadcrumbs, sources and dates come from `src/server/catalogue.ts` and `src/server/render.tsx`.
+4. Update `CONTENT_DATE` in `src/site.ts` when the contents have been reviewed: it is the date search engines see.
 
-1. **Subdirectory Base Path Awareness**:
-   GitHub Pages serves static sites under `https://<username>.github.io/<repository-name>/`.
-   - In [`vite.config.ts`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/vite.config.ts), `base` is automatically resolved from `process.env.BASE_PATH` (provided by GitHub Actions `configure-pages` action) or parsed from `process.env.GITHUB_REPOSITORY`.
-   - **Do not hardcode absolute root links** (e.g. `<a href="/dashboard">` or `<img src="/logo.svg">`).
-   - Use React component state navigation or relative asset imports (`import logo from './assets/logo.svg'`).
+### 6.2 HTML written at build time
 
-2. **No Server-Side Dependencies**:
-   - The entire application runs client-side in the browser.
-   - Never introduce backend API routes or server-side rendering (SSR) dependencies that fail on static hosts.
+`scripts/prerender.mjs` draws each page with the same components as the browser. The first drawing must be the same on both sides:
+- Read `window`, `localStorage`, the date or the theme only inside an effect or an event.
+- Pass a locale to `localeCompare` and `toLocaleString`.
+- Hide the rest of a long list with `useFold`, which leaves every item in the HTML.
 
-3. **Strict Content Security Policy (CSP)**:
-   - Security meta tags are injected into `index.html` at build time by `vite.config.ts`.
-   - All assets, scripts, styles, and font resources must comply with the CSP header defined in `vite.config.ts`.
+`npm run test:browser` fails if a page differs from its HTML.
 
-4. **Pre-commit & PR Verification**:
-   Before merging or finalizing changes, execute:
-   ```bash
-   npm run build && npm run preview
-   ```
-   Ensure the production bundle initializes cleanly and all views render properly without console errors.
+### 6.3 Deployment
+
+- **From a computer**: `npx cf auth login` once, then `npm run deploy`. `npx cf deploy ./dist --dry-run` checks without publishing.
+- **From GitHub**: [`deploy.yml`](../.github/workflows/deploy.yml) builds, runs all the tests and deploys on every push to `main`, if the repository has a `CLOUDFLARE_API_TOKEN` secret. Without it, the run ends with a warning and the site stays as it is.
+- **GitHub Pages** publishes only [`old-site/`](../old-site/index.html), which sends visitors and old links to the new address.
+- **Content Security Policy**: written in every page by `vite.config.ts`. Inline scripts are allowed only by hash. `frame-ancestors` and the cache rules are in the `_headers` file written by `scripts/prerender.mjs`.
 
 ---
 

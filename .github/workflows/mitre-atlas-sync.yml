@@ -39,6 +39,11 @@ jobs:
       - name: Ingest Latest MITRE ATLAS STIX Bundle
         run: npm run sync:atlas
 
+      - name: Give New Techniques an Address and Build
+        run: |
+          npm run routes:sync
+          npm run build
+
       - name: Run Test Suite & Data Integrity Assertions
         run: |
           npm test
@@ -62,6 +67,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data/data_mitre_atlas.ts src/data/data_mitre_atlas_index.ts docs/
+          git add src/data/data_mitre_atlas.ts src/data/data_mitre_atlas_index.ts src/routes.generated.ts docs/
           git diff --staged --quiet || (git commit -m "feat(atlas): auto-sync MITRE ATLAS threat techniques and matrix [skip ci]" && git push)
 

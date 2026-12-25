@@ -78,13 +78,3 @@ test('Security - No Dynamic Code Execution (eval / Function constructor / String
     }
   }
 });
-
-test('Security - Attack Payloads Isolated as Safe Text in Pre/Code Blocks (OWASP LLM Red-Teaming)', (t) => {
-  const testDetailCode = readFile('components/TestDetail.tsx');
-  const dashboardCode = readFile('components/Dashboard.tsx');
-
-  // Verify payloads are rendered inside <pre> and <code> blocks
-  assert.ok(testDetailCode.includes('<pre'), 'TestDetail must wrap payloads in <pre> tags');
-  assert.ok(testDetailCode.includes('<code'), 'TestDetail must wrap payloads in <code> tags');
-  assert.ok(dashboardCode.includes('<pre'), 'Dashboard spotlight must wrap sample payload in <pre> tag');
-});

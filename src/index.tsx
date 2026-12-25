@@ -2,6 +2,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import { placeAt } from './routing';
 import './bootstrap-grid.scss';
 import './index.css';
 
@@ -30,11 +31,14 @@ if (!rootElement) {
   throw new Error("Could not find root element to mount to");
 }
 
-const root = ReactDOM.createRoot(rootElement);
-root.render(
+const app = (
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <App initialPlace={placeAt(window.location.pathname)} />
     </ErrorBoundary>
   </React.StrictMode>
 );
+
+// Published pages arrive already drawn and React takes them over; the development server sends an empty shell
+if (rootElement.dataset.drawn === 'true') ReactDOM.hydrateRoot(rootElement, app);
+else ReactDOM.createRoot(rootElement).render(app);

@@ -29,7 +29,7 @@ export const OWASP_SAIF_THREATS_DATA: OwaspTop10Entry[] = [
     ],
     references: [{ title: "SAIF Risks", url: "https://saif.google/secure-ai-framework/risks" }],
     suggestedTools: [
-      { name: "Cleanlab", description: "Automatically detect and clean label noise and outliers in training data.", url: "https://github.com/cleanlab/cleanlab", cost: "~$34/host/mo", type: "Local" },
+      { name: "Cleanlab", description: "Automatically detect and clean label noise and outliers in training data.", url: "https://github.com/cleanlab/cleanlab", cost: "Free", type: "Local" },
       { name: "Hugging Face Model Hub Scanners", description: "Check datasets for known poisoning patterns before download.", url: "https://huggingface.co/", cost: "Free", type: "Third-party" }
     ]
   },
@@ -303,7 +303,7 @@ export const OWASP_SAIF_THREATS_DATA: OwaspTop10Entry[] = [
     references: [{ title: "SAIF Risks", url: "https://saif.google/secure-ai-framework/risks" }],
     suggestedTools: [
       { name: "Lakera Guard", description: "Real-time prompt protection and filtering.", url: "https://www.lakera.ai/", cost: "Free tier / $0.002/req", type: "Third-party" },
-      { name: "Garak", description: "Local tool to probe models for prompt injection susceptibility.", url: "https://github.com/leondz/garak", cost: "Free", type: "Local" }
+      { name: "Garak", description: "Local tool to probe models for prompt injection susceptibility.", url: "https://github.com/NVIDIA/garak", cost: "Free", type: "Local" }
     ]
   },
   {

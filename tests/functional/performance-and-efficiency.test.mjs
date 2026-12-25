@@ -29,6 +29,9 @@ test('Performance & Efficiency - Dynamic Route-Level Code Splitting', (t) => {
   assert.ok(appContent.includes("lazy(") || appContent.includes("React.lazy("), 'App.tsx must use lazy for code-splitting');
   assert.ok(appContent.includes("import('./components/ThreatModelling')"), 'ThreatModelling must be lazy loaded');
   assert.ok(appContent.includes("import('./components/GenAiDataSecurityView')"), 'GenAiDataSecurityView must be lazy loaded');
+  assert.ok(appContent.includes("import('./components/StartView')"), 'StartView must be lazy loaded');
+  assert.ok(appContent.includes("import('./components/DataSecurityPracticesView')"), 'DataSecurityPracticesView must be lazy loaded');
+  assert.ok(appContent.includes("import('./components/GlobalSearchModal')"), 'The search index of the whole site must not load with the home page');
   assert.ok(appContent.includes("import('./components/AuditChecklistView')"), 'AuditChecklistView must be lazy loaded');
   assert.ok(appContent.includes("import('./components/ToolsDirectoryView')"), 'ToolsDirectoryView must be lazy loaded');
   assert.ok(appContent.includes("import('./components/IncidentsDirectoryView')"), 'IncidentsDirectoryView must be lazy loaded');
@@ -53,26 +56,9 @@ test('Performance & Efficiency - CSS Layout Containment & Content Visibility', (
   assert.ok(indexCss.includes('contain-intrinsic-size:'), 'content-auto must define contain-intrinsic-size placeholder');
   
   // Assert list components apply .content-auto
-  const incidentsView = readFile('components/IncidentsDirectoryView.tsx');
-  assert.ok(incidentsView.includes('content-auto'), 'IncidentsDirectoryView cards must specify content-auto');
-
-  const toolsView = readFile('components/ToolsDirectoryView.tsx');
-  assert.ok(toolsView.includes('content-auto'), 'ToolsDirectoryView cards must specify content-auto');
-
-  const testListView = readFile('components/TestList.tsx');
-  assert.ok(testListView.includes('content-auto'), 'TestList cards must specify content-auto');
-
-  const auditView = readFile('components/AuditChecklistView.tsx');
-  assert.ok(auditView.includes('content-auto'), 'AuditChecklistView rows must specify content-auto');
-});
-
-test('Performance & Efficiency - Omnisearch Precomputed Indexing & Token Search', (t) => {
-  const searchContent = readFile('components/GlobalSearchModal.tsx');
-  
-  // Assert precomputed lowercase search token and index caching
-  assert.ok(searchContent.includes('searchText:'), 'GlobalSearchModal items must have precomputed searchText token');
-  assert.ok(searchContent.includes('cachedSearchIndex'), 'GlobalSearchModal must memoize static search database at module level');
-  assert.ok(searchContent.includes('item.searchText.includes('), 'Search filtering must match against precomputed token');
+  for (const file of ['components/CatalogueLists.tsx', 'components/TestList.tsx', 'components/AuditChecklistView.tsx']) {
+    assert.ok(readFile(file).includes('content-auto'), `${file} rows must specify content-auto`);
+  }
 });
 
 test('Performance & Efficiency - Network & Asset Resource Hints', (t) => {
@@ -99,32 +85,14 @@ test('Performance & Efficiency - Non-Blocking Analytics & 0ms Loading Shell', (t
   assert.ok(indexHtml.includes('AI Security Nexus'), 'Pre-render shell must include brand title for 0ms initial paint');
 });
 
-test('Performance & Efficiency - GPU Hardware Compositor Acceleration & Zero Repaint Grid', (t) => {
+test('Performance & Efficiency - No perpetual decorative animation', () => {
   const indexCss = readFile('index.css');
-
-  // Assert .bg-grid-animated uses compositor-safe transform instead of repainting background-position
-  assert.ok(indexCss.includes('.bg-grid-animated'), 'index.css must define .bg-grid-animated');
-  assert.ok(indexCss.includes('grid-pan'), 'index.css must define grid-pan animation');
-  assert.ok(indexCss.includes('transform: translate3d('), 'index.css animations must use 3D hardware-accelerated transforms');
-  assert.ok(!indexCss.includes('background-position: 44px'), 'grid-pan must not animate background-position (which causes 120Hz GPU repaints)');
-
-  // Assert aurora blobs use hardware compositor layer promotion
-  assert.ok(indexCss.includes('.animate-aurora-a') && indexCss.includes('will-change: transform;'), 'Aurora animations must declare will-change: transform');
-  assert.ok(indexCss.includes('.animate-aurora-b') && indexCss.includes('will-change: transform;'), 'Aurora animations must declare will-change: transform');
-  assert.ok(indexCss.includes('.animate-aurora-c') && indexCss.includes('will-change: transform;'), 'Aurora animations must declare will-change: transform');
-
-  // Assert tool marquee uses layout and paint containment with 3D translation
-  assert.ok(indexCss.includes('.animate-marquee') && indexCss.includes('contain: layout paint;'), 'Marquee must declare contain: layout paint for layer isolation');
-  assert.ok(indexCss.includes('.animate-marquee-reverse') && indexCss.includes('contain: layout paint;'), 'Marquee reverse must declare contain: layout paint');
+  assert.ok(!/animation:[^;]*infinite/.test(indexCss), 'index.css must not run endless animations');
+  assert.ok(!/@keyframes[^@]*background-position/.test(indexCss), 'Animations must not repaint backgrounds');
 });
 
-test('Performance & Efficiency - React Reconciliation Isolation for Typewriter Loop', (t) => {
-  const dashboardContent = readFile('components/Dashboard.tsx');
-
-  // Assert HeroTypewriter is isolated as a React.memo subcomponent to prevent full-dashboard re-renders on every character
-  assert.ok(dashboardContent.includes('const HeroTypewriter: React.FC'), 'Dashboard must define isolated HeroTypewriter subcomponent');
-  assert.ok(dashboardContent.includes('React.memo('), 'HeroTypewriter must be wrapped in React.memo');
-  assert.ok(!dashboardContent.includes('const typed = useTypewriter('), 'Dashboard root component must not subscribe to high-frequency useTypewriter state');
-  assert.ok(dashboardContent.includes('<HeroTypewriter phrases={heroPhrases} />'), 'Dashboard must render HeroTypewriter subcomponent');
+test('Performance & Efficiency - Home is static: no timers, observers or state', () => {
+  for (const file of ['components/HomeView.tsx', 'components/IndexLists.tsx', 'components/SectionIndexView.tsx']) {
+    assert.ok(!/setInterval|setTimeout|requestAnimationFrame|IntersectionObserver|useState|useEffect/.test(readFile(file)), `${file} must stay static`);
+  }
 });
-

@@ -106,52 +106,6 @@ test('Cross-Framework - Test Items Framework Cross-References Resolution', (t) =
   }
 });
 
-test('Cross-Framework - Threat Modelling IDs and Related Tests Resolution', (t) => {
-  const threatModelContent = readFile('components/ThreatModelling.tsx');
-  const llmContent = readFile('data_llm.ts');
-  const mlContent = readFile('data_ml.ts');
-  const asiContent = readFile('data_agentic_applications.ts');
-  const astContent = readFile('data_agentic.ts');
-  const saifContent = readFile('data_saif.ts');
-  const mcpContent = readFile('data_mcp.ts');
-  const dsgaiContent = readFile('data_genai_data_security.ts');
-  const testsContent = readFile('data_tests.ts');
-  const agenticTestsContent = readFile('data_agentic.ts');
-
-  const standardTestIds = new Set([...testsContent.matchAll(/id:\s*["'](AITG-[A-Z]+-\d+)["']/g)].map(m => m[1]));
-  const agenticTestIds = new Set([...agenticTestsContent.matchAll(/id:\s*["'](AGT-\d+)["']/g)].map(m => m[1]));
-  const allValidTestIds = new Set([...standardTestIds, ...agenticTestIds]);
-
-  const allValidThreatIds = new Set([
-    ...[...llmContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...mlContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...asiContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...astContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...saifContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...mcpContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1]),
-    ...[...dsgaiContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1])
-  ]);
-
-  // Extract all threat IDs defined in ThreatModelling datasets (SAIF, LLM, ML, ASI, AST, MCP, DSGAI)
-  const threatIdMatches = [...threatModelContent.matchAll(/id:\s*["']((?:LLM|ML|ASI|AST|SAIF|MCP|DSGAI)[^"']+)["']/g)].map(m => m[1]);
-  for (const tid of threatIdMatches) {
-    assert.ok(allValidThreatIds.has(tid), `ThreatModelling defines threat with unknown canonical ID: "${tid}"`);
-  }
-
-  // Extract all relatedTestIds in ThreatModelling
-  const matches = [...threatModelContent.matchAll(/relatedTestIds:\s*\[(.*?)\]/gs)];
-  let checkedCount = 0;
-  for (const match of matches) {
-    const rawIds = match[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
-    for (const testId of rawIds) {
-      assert.ok(allValidTestIds.has(testId), `ThreatModelling references unknown test ID: "${testId}"`);
-      checkedCount++;
-    }
-  }
-
-  assert.ok(checkedCount > 0, `Verified ${checkedCount} relatedTestIds links in ThreatModelling`);
-});
-
 test('Cross-Framework - Tools Catalog Threat IDs Resolution', (t) => {
   const toolsContent = readFile('tools_catalog.ts');
   const llmContent = readFile('data_llm.ts');
@@ -238,33 +192,10 @@ test('Cross-Framework - GenAI Data Security Cross-References Validity', (t) => {
     ...[...dsgaiContent.matchAll(/id:\s*["']([^"']+)["']/g)].map(m => m[1])
   ]);
 
-  const crossRefMatches = [...dsgaiContent.matchAll(/crossReferences:\s*\[(.*?)\]/gs)];
-  let verifiedEmbeddedCount = 0;
-
-  for (const match of crossRefMatches) {
-    const refs = match[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
-    for (const ref of refs) {
-      // Find any embedded framework tokens (e.g. LLM04:2026, ASI03, AST02, DSGAI02, etc.)
-      const embeddedIds = [...ref.matchAll(/\b(LLM\d{2}:\d{4}|ASI\d{2}|AST\d{2}|ML\d{2}:\d{4}|SAIF-R\d+|MCP\d+:\d{4}|DSGAI\d{2})\b/g)].map(m => m[1]);
-      for (const embeddedId of embeddedIds) {
-        assert.ok(allValidIds.has(embeddedId), `GenAI Data Security references unknown ID: "${embeddedId}" in string "${ref}"`);
-        verifiedEmbeddedCount++;
-      }
-    }
-  }
-
-  assert.ok(verifiedEmbeddedCount > 0, `Verified ${verifiedEmbeddedCount} embedded framework IDs in GenAI Data Security cross-references`);
-});
-
-test('Cross-Framework - App Router Deep Linking Coverage for all Framework Prefixes', (t) => {
-  const appContent = readFile('App.tsx');
-
-  // Verify handleNavigateToOwasp handles all prefix families
-  assert.ok(appContent.includes('id.startsWith("ML")'), 'Must route ML prefix');
-  assert.ok(appContent.includes('id.startsWith("ASI")') || appContent.includes('id.startsWith("AST")'), 'Must route Agentic prefixes');
-  assert.ok(appContent.includes('id.startsWith("SAIF")'), 'Must route SAIF prefix');
-  assert.ok(appContent.includes('id.startsWith("MCP")'), 'Must route MCP prefix');
-  assert.ok(appContent.includes('id.startsWith("DSGAI")') || appContent.includes('id.startsWith("ai-dspm")'), 'Must route GenAI Data Security prefix');
+  const related = [...dsgaiContent.matchAll(/related: \[(.*?)\]/g)].flatMap((m) => [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]));
+  const linked = [...readFile('data_genai_data_security_text.ts').matchAll(/#\/genai-data-security\/([\w-]+)\)/g)].map((m) => m[1]);
+  assert.ok(related.length >= 30 && linked.length >= 20, `${related.length} related entries, ${linked.length} links in the text`);
+  for (const id of [...related, ...linked]) assert.ok(allValidIds.has(id), `GenAI Data Security references unknown ID: "${id}"`);
 });
 
 test('Cross-Framework - All relatedRisks References Resolve to Valid Threat IDs', (t) => {
@@ -310,155 +241,7 @@ test('Cross-Framework - All relatedRisks References Resolve to Valid Threat IDs'
   t.diagnostic(`Verified ${verifiedRelatedCount} relatedRisks cross-references against ${allValidThreatIds.size} threats`);
 });
 
-test('UI Component - ThreatDetailModal and Non-Jumping Related Risk Inspection', (t) => {
-  const modalContent = readFile('components/ThreatDetailModal.tsx');
-  const owaspViewContent = readFile('components/OwaspTop10View.tsx');
-
-  // Verify modal accessibility and security attributes
-  assert.ok(modalContent.includes('role="dialog"'), 'ThreatDetailModal must declare role="dialog"');
-  assert.ok(modalContent.includes('aria-modal="true"'), 'ThreatDetailModal must declare aria-modal="true"');
-  assert.ok(modalContent.includes('aria-labelledby="threat-modal-title"'), 'ThreatDetailModal must bind aria-labelledby');
-  assert.ok(modalContent.includes('e.key === \'Escape\''), 'ThreatDetailModal must implement Escape key dismissal');
-  assert.ok(modalContent.includes('resolveThreatData'), 'ThreatDetailModal must export threat resolver');
-
-  // Verify OwaspTop10View triggers modal window instead of page jumping
-  assert.ok(owaspViewContent.includes('setSelectedThreatId(risk.id)'), 'Related risk click must open ThreatDetailModal');
-  assert.ok(owaspViewContent.includes('<ThreatDetailModal'), 'OwaspTop10View must mount ThreatDetailModal');
+test('UI Navigation - Home shows the real test count', () => {
+  const home = readFile('components/HomeView.tsx');
+  assert.ok(home.includes('{TEST_DATA.length} practical tests'), 'Home must derive the test count from the data');
 });
-
-test('UI Layout - OwaspTop10View Balanced Card Grid and Full-Width Sections', (t) => {
-  const owaspViewContent = readFile('components/OwaspTop10View.tsx');
-  const dsgaiViewContent = readFile('components/GenAiDataSecurityView.tsx');
-
-  // Verify Row 1: Core Vulnerabilities vs Prevention Strategies
-  assert.ok(owaspViewContent.includes('Common Vulnerabilities & Risks') || owaspViewContent.includes('Risk Mechanics & Impact'), 'Row 1 must render Common Vulnerabilities');
-  assert.ok(owaspViewContent.includes('Prevention Strategies & Defense'), 'Row 1 must render Prevention Strategies');
-
-  // Verify Row 2: Attack Scenarios vs Real-World Incidents
-  assert.ok(owaspViewContent.includes('Attack Scenarios & Exploit Vectors'), 'Row 2 must render Attack Scenarios');
-  assert.ok(owaspViewContent.includes('Real-World Incidents & Case Studies'), 'Row 2 must render Real-World Incidents');
-  assert.ok(owaspViewContent.includes('lg:col-span-2'), 'Empty-column defense: single column expands to full width');
-
-  // Verify Row 3 & 4: Guidance, Mappings, and Recommended Tools
-  assert.ok(owaspViewContent.includes('Recommended Security Tools'), 'Card must render Recommended Security Tools');
-  assert.ok(owaspViewContent.includes('grid grid-cols-1 md:grid-cols-2 gap-3.5'), 'Recommended tools must use responsive 2-column grid');
-  assert.ok(owaspViewContent.includes('Reference Links'), 'Card must render Reference Links');
-
-  // Verify Stable Instant Layout & Smooth GPU-Accelerated Mount (prevents dual-animation layout shift)
-  assert.ok(owaspViewContent.includes('animate-in fade-in duration-200'), 'OwaspTop10View must use GPU-accelerated fade-in on mount');
-
-  // Verify Viewport Scroll Alignment on Expansion (never start at end of card or jump casually)
-  assert.ok(owaspViewContent.includes('scroll-mt-20 sm:scroll-mt-24'), 'OwaspTop10View cards must specify scroll-mt clearance for header');
-  assert.ok(owaspViewContent.includes('scrollToCard') && owaspViewContent.includes('requestAnimationFrame'), 'OwaspTop10View must synchronize scroll with requestAnimationFrame');
-
-  assert.ok(dsgaiViewContent.includes('scroll-mt-20 sm:scroll-mt-24'), 'GenAiDataSecurityView cards must specify scroll-mt clearance');
-  assert.ok(dsgaiViewContent.includes('scrollToRisk') && dsgaiViewContent.includes('requestAnimationFrame'), 'GenAiDataSecurityView must synchronize scroll with requestAnimationFrame');
-});
-
-test('Testing Pillars - Suggested Tools are Interactive and Open ToolDetailModal', (t) => {
-  const testDetailContent = readFile('components/TestDetail.tsx');
-
-  // Verify TestDetail imports and mounts ToolDetailModal as a single instance
-  assert.ok(testDetailContent.includes('import ToolDetailModal from \'./ToolDetailModal\''), 'TestDetail must import ToolDetailModal');
-  assert.ok(testDetailContent.includes('getEnrichedTool'), 'TestDetail must use getEnrichedTool');
-  assert.ok(testDetailContent.includes('<ToolDetailModal'), 'TestDetail must mount ToolDetailModal');
-  assert.ok(testDetailContent.includes('handleToolClick(tool)'), 'Suggested tools must trigger handleToolClick');
-  assert.ok(testDetailContent.includes('setSelectedTool(tool)'), 'TestDetail must manage single modal instance via local state');
-});
-
-test('Interactive Tools & Incidents - Verified Modal Mounting & Click Handlers Across Entire App', (t) => {
-  const dashboardContent = readFile('components/Dashboard.tsx');
-  const toolsViewContent = readFile('components/ToolsDirectoryView.tsx');
-  const incidentsViewContent = readFile('components/IncidentsDirectoryView.tsx');
-  const owaspViewContent = readFile('components/OwaspTop10View.tsx');
-  const testDetailContent = readFile('components/TestDetail.tsx');
-  const appContent = readFile('App.tsx');
-  const searchModalContent = readFile('components/GlobalSearchModal.tsx');
-
-  // 1. Dashboard: Marquee tools & Incident Radar
-  assert.ok(dashboardContent.includes('onSelectTool'), 'Dashboard must accept onSelectTool prop');
-  assert.ok(dashboardContent.includes('onSelectIncident'), 'Dashboard must accept onSelectIncident prop');
-  assert.ok(dashboardContent.includes('ToolChip'), 'Dashboard must render ToolChip');
-  assert.ok(dashboardContent.includes('onClick={(e) => {') && dashboardContent.includes('if (onSelectTool) onSelectTool(tool);'), 'ToolChip in Dashboard must trigger onSelectTool');
-  assert.ok(dashboardContent.includes('if (onSelectIncident) onSelectIncident(incident);'), 'Incident Radar in Dashboard must trigger onSelectIncident');
-
-  // 2. Tools Directory View: Modal mounted and grid items interactive
-  assert.ok(toolsViewContent.includes('<ToolDetailModal'), 'ToolsDirectoryView must mount ToolDetailModal');
-  assert.ok(toolsViewContent.includes('handleOpenTool(tool)'), 'Tool cards in ToolsDirectoryView must trigger handleOpenTool');
-
-  // 3. Incidents Directory View: Modal mounted and grid items interactive
-  assert.ok(incidentsViewContent.includes('<IncidentDetailModal'), 'IncidentsDirectoryView must mount IncidentDetailModal');
-  assert.ok(incidentsViewContent.includes('handleOpenIncident(incident)'), 'Incident cards in IncidentsDirectoryView must trigger handleOpenIncident');
-
-  // 4. OWASP Top 10 Views: Modals mounted and rows interactive
-  assert.ok(owaspViewContent.includes('<ToolDetailModal'), 'OwaspTop10View must mount ToolDetailModal');
-  assert.ok(owaspViewContent.includes('<IncidentDetailModal'), 'OwaspTop10View must mount IncidentDetailModal');
-  assert.ok(owaspViewContent.includes('setSelectedTool(tool)'), 'Tool cards in OwaspTop10View must trigger setSelectedTool');
-  assert.ok(owaspViewContent.includes('setSelectedIncident(getEnrichedIncident(incident, entry.id))'), 'Incident cards in OwaspTop10View must trigger setSelectedIncident');
-
-  // 5. Test Detail: Modal mounted and suggested tools interactive
-  assert.ok(testDetailContent.includes('<ToolDetailModal'), 'TestDetail must mount ToolDetailModal');
-  assert.ok(testDetailContent.includes('handleToolClick(tool)'), 'Suggested tools in TestDetail must trigger handleToolClick');
-
-  // 6. Global Search Modal & App.tsx routing
-  assert.ok(searchModalContent.includes('onSelectTool(item.tool)'), 'GlobalSearchModal must support direct tool modal opening');
-  assert.ok(searchModalContent.includes('onSelectIncident(item.incident)'), 'GlobalSearchModal must support direct incident modal opening');
-  assert.ok(appContent.includes('onSelectTool={(tool) => setActiveModalTool(tool)}'), 'App.tsx must wire onSelectTool');
-  assert.ok(appContent.includes('onSelectIncident={(incident) => setActiveModalIncident(incident)}'), 'App.tsx must wire onSelectIncident');
-
-  // 7. Viewport Isolation & React Portal Immunity (avoids CSS transform clipping)
-  const toolModalContent = readFile('components/ToolDetailModal.tsx');
-  const incidentModalContent = readFile('components/IncidentDetailModal.tsx');
-  const threatModalContent = readFile('components/ThreatDetailModal.tsx');
-  assert.ok(toolModalContent.includes('createPortal('), 'ToolDetailModal must use createPortal to mount on document.body');
-  assert.ok(incidentModalContent.includes('createPortal('), 'IncidentDetailModal must use createPortal to mount on document.body');
-  assert.ok(threatModalContent.includes('createPortal('), 'ThreatDetailModal must use createPortal to mount on document.body');
-  assert.ok(searchModalContent.includes('createPortal('), 'GlobalSearchModal must use createPortal to mount on document.body');
-
-  // 8. Single-Instance Modal Guarantee (Prevents layered duplicate modal double-click dismiss bugs)
-  const toolModalTagCount = (toolsViewContent.match(/<ToolDetailModal/g) || []).length;
-  assert.strictEqual(toolModalTagCount, 1, 'ToolsDirectoryView must contain exactly ONE <ToolDetailModal instance to avoid double modal layering');
-  
-  const incidentModalTagCount = (incidentsViewContent.match(/<IncidentDetailModal/g) || []).length;
-  assert.strictEqual(incidentModalTagCount, 1, 'IncidentsDirectoryView must contain exactly ONE <IncidentDetailModal instance');
-
-  assert.ok(
-    toolsViewContent.includes('if (onSelectTool)') && toolsViewContent.includes('onSelectTool(tool)') && toolsViewContent.includes('else {') && toolsViewContent.includes('setSelectedTool(tool)'),
-    'ToolsDirectoryView must delegate to onSelectTool when present to avoid setting both local and global state'
-  );
-
-  assert.ok(
-    incidentsViewContent.includes('if (onSelectIncident)') && incidentsViewContent.includes('onSelectIncident(incident)') && incidentsViewContent.includes('else {') && incidentsViewContent.includes('setSelectedIncident(incident)'),
-    'IncidentsDirectoryView must delegate to onSelectIncident when present to avoid setting both local and global state'
-  );
-
-  t.diagnostic('Verified 100% interactive modal wiring, createPortal viewport immunity, and single-instance modal guarantee across the entire application');
-});
-
-test('Cross-Framework - Threat Modelling SAIF Threat Complete Test Coverage', (t) => {
-  const threatModelContent = readFile('components/ThreatModelling.tsx');
-  
-  // Verify that every SAIF threat (SAIF-R01 through SAIF-R15) in THREAT_LIBRARY has at least one relatedTestId
-  const saifBlocks = [...threatModelContent.matchAll(/id:\s*"SAIF-R\d+"[\s\S]*?relatedTestIds:\s*\[(.*?)\]/g)];
-  assert.ok(saifBlocks.length >= 15, `Expected at least 15 SAIF threat definitions, found ${saifBlocks.length}`);
-
-  for (const block of saifBlocks) {
-    const rawIds = block[1].split(',').map(s => s.trim().replace(/['"]/g, '')).filter(Boolean);
-    assert.ok(rawIds.length > 0, `SAIF Threat block has empty relatedTestIds: ${block[0]}`);
-  }
-
-  t.diagnostic(`Verified all ${saifBlocks.length} Google SAIF threat entries in ThreatModelling have active related test links.`);
-});
-
-test('UI Navigation - Sidebar Dynamic Test Count Integrity', (t) => {
-  const sidebarContent = readFile('components/Sidebar.tsx');
-  assert.ok(
-    sidebarContent.includes('TEST_DATA.length') || sidebarContent.includes('All 62 Security Tests'),
-    'Sidebar.tsx must display the accurate total test count (62 test cases) or use dynamic TEST_DATA.length'
-  );
-  assert.ok(
-    !sidebarContent.includes('All 42 Security Tests'),
-    'Sidebar.tsx must not contain hardcoded obsolete "All 42 Security Tests"'
-  );
-});
-

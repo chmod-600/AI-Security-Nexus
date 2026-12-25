@@ -88,7 +88,7 @@ test('Unit - OWASP GenAI Data Security (DSGAI01-DSGAI21 & AI-DSPM) Schema Confor
   assert.equal(dsgaiIds.length, 21, 'Expected exactly 21 DSGAI entries (DSGAI01-DSGAI21)');
   assert.equal(dspmIds.length, 13, 'Expected exactly 13 AI-DSPM capability entries (ai-dspm-01 to ai-dspm-13)');
   assert.ok(content.includes('GENAI_DATA_SECURITY_META'), 'Must export metadata');
-  assert.ok(content.includes('GENAI_DATA_SECURITY_OVERVIEW'), 'Must export overview');
+  assert.ok(content.includes('GENAI_DATA_SECURITY_GROUPS'), 'Must export the groups of risks');
 });
 
 test('Unit - MITRE ATLAS (AML.TA* and AML.T*) Schema Conformance', (t) => {
@@ -96,7 +96,7 @@ test('Unit - MITRE ATLAS (AML.TA* and AML.T*) Schema Conformance', (t) => {
   const tacticIds = [...new Set([...content.matchAll(/"?id"?:\s*["'](AML\.TA\d{4})["']/g)].map(m => m[1]))];
   const techIds = [...new Set([...content.matchAll(/"?id"?:\s*["'](AML\.T\d{4}(?:\.\d{3})?)["']/g)].map(m => m[1]))];
 
-  assert.equal(tacticIds.length, 16, 'Expected exactly 16 unique MITRE ATLAS tactics');
+  assert.equal(tacticIds.length, 17, 'Expected exactly 17 unique MITRE ATLAS tactics');
   assert.ok(techIds.length >= 50, `Expected at least 50 unique MITRE ATLAS techniques, found ${techIds.length}`);
   assert.ok(content.includes('MITRE_ATLAS_META'), 'Must export MITRE_ATLAS_META');
   assert.ok(content.includes('MITRE_ATLAS_TACTICS'), 'Must export MITRE_ATLAS_TACTICS');
@@ -107,28 +107,18 @@ test('Unit - OWASP GenAI Red Teaming Manual Schema Conformance', (t) => {
   const content = readFile('data_red_teaming_manual.ts');
   
   assert.ok(content.includes('RED_TEAMING_MANUAL_META'), 'Must export RED_TEAMING_MANUAL_META');
-  assert.ok(content.includes('RED_TEAMING_MANUAL_PHASES'), 'Must export RED_TEAMING_MANUAL_PHASES');
-  assert.ok(content.includes('RED_TEAMING_REFUSAL_PATTERNS'), 'Must export RED_TEAMING_REFUSAL_PATTERNS');
-  assert.ok(content.includes('RED_TEAMING_TESTING_DOMAINS'), 'Must export RED_TEAMING_TESTING_DOMAINS');
-  assert.ok(content.includes('RED_TEAMING_SURFACE_MAP_MATRIX'), 'Must export RED_TEAMING_SURFACE_MAP_MATRIX');
-  assert.ok(content.includes('RED_TEAMING_EXFILTRATION_CHANNELS'), 'Must export RED_TEAMING_EXFILTRATION_CHANNELS');
-  assert.ok(content.includes('RED_TEAMING_STANDARDIZED_TEST_CASES'), 'Must export RED_TEAMING_STANDARDIZED_TEST_CASES');
+  const text = readFile('data_red_teaming_manual_text.ts');
+  const ids = [...text.matchAll(/^ {4}id: "([^"]+)", number:/gm)].map((m) => m[1]);
+  assert.equal(new Set(ids).size, ids.length, 'Section ids must be unique');
+  assert.equal(ids.length, 153, 'Expected the 153 sections of the manual');
+  assert.equal(ids.filter((id) => /^phase-\d/.test(id)).length, 8, 'Expected exactly 8 methodology phases');
 
-  // Verify 8 phases
-  const phaseIds = [...content.matchAll(/id:\s*["'](phase-\d+-[a-z-]+)["']/g)].map(m => m[1]);
-  assert.equal(phaseIds.length, 8, 'Expected exactly 8 methodology phases');
-
-  // Verify 10 refusal patterns
-  const refusalIds = [...content.matchAll(/id:\s*["'](RP-\d{2})["']/g)].map(m => m[1]);
-  assert.equal(refusalIds.length, 10, 'Expected exactly 10 refusal heuristic patterns');
-
-  // Verify 26 testing domains
-  const domainIds = [...content.matchAll(/id:\s*["'](DOM-\d{2})["']/g)].map(m => m[1]);
-  assert.equal(domainIds.length, 26, 'Expected exactly 26 testing domains');
-
-  // Verify 7 exfiltration channels
-  const exfilIds = [...content.matchAll(/id:\s*["'](EXFIL-\d{2})["']/g)].map(m => m[1]);
-  assert.equal(exfilIds.length, 7, 'Expected exactly 7 exfiltration channels');
+  const rowsOf = (id) => {
+    const section = text.slice(text.indexOf(`id: "${id}", number:`)).split('\n  },')[0];
+    return [...section.matchAll(/^ {6}(\{.*\}),$/gm)].map((m) => JSON.parse(m[1])).filter((b) => b.rows).flatMap((b) => b.rows);
+  };
+  assert.equal(rowsOf('RTM-4.1').length, 36, 'Expected the 36 testing domains');
+  assert.equal(rowsOf('RTM-2.1.7').length, 10, 'Expected the 10 refusal patterns');
 });
 
 test('Unit - OWASP Securing Agentic Applications V2 Schema Conformance', (t) => {

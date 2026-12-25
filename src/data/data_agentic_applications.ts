@@ -539,7 +539,7 @@ const APPLICATION_ENTRIES: OwaspTop10Entry[] = [
     ],
     references: [
       { title: 'UK AISI: socioaffective alignment', url: 'https://www.aisi.gov.uk/research/why-human-ai-relationships-need-socioaffective-alignment-2' },
-      { title: 'Automation bias research', url: 'https://arxiv.org/abs/2401.05566' },
+      { title: 'Automation bias: a systematic review (Goddard et al., 2012)', url: 'https://pubmed.ncbi.nlm.nih.gov/21685142/' },
       { title: 'OWASP ASI exploits and incidents tracker', url: INCIDENT_TRACKER },
     ],
   },

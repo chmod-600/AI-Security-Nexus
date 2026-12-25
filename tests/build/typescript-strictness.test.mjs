@@ -104,7 +104,7 @@ test('TypeScript Strictness - no @ts-ignore directives in source files', (t) => 
     'src/App.tsx', 'src/index.tsx', 'src/data/data.ts', 'src/types.ts',
     'src/data/data_tests.ts', 'src/data/data_llm.ts', 'src/data/data_ml.ts', 'src/data/data_agentic.ts',
     'src/data/data_agentic_applications.ts', 'src/data/data_mcp.ts', 'src/data/data_saif.ts',
-    'src/data/data_genai_data_security.ts', 'src/data/data_secure_mcp_guide.ts',
+    'src/data/data_genai_data_security.ts', 'src/data/data_best_practices.ts', 'src/data/data_start.ts', 'src/components/StartView.tsx', 'src/components/DataSecurityPracticesView.tsx', 'src/data/data_secure_mcp_guide.ts',
     'src/data/tools_catalog.ts', 'src/data/incidents_catalog.ts',
     'src/data/tool_details_catalog.ts', 'src/data/incident_details_catalog.ts',
   ];
@@ -179,7 +179,6 @@ test('TypeScript - types.ts exports all required domain interfaces', (t) => {
     'TestItem',           // Full test case
     'OwaspTop10Entry',    // Framework threat entry
     'FrameworkOverview',  // Overview for each framework
-    'Stat',               // Dashboard stat card
     'MitreAtlasTechnique',// MITRE ATLAS technique
     'MitreAtlasTactic',   // MITRE ATLAS tactic
     'MitreAtlasOverview', // MITRE ATLAS overview

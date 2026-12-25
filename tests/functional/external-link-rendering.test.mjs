@@ -28,8 +28,7 @@ test('Functional - External Link Component Rendering & Safety Attributes', (t) =
     'components/ToolsDirectoryView.tsx',
     'components/OwaspTop10View.tsx',
     'components/TestDetail.tsx',
-    'components/SecureMcpGuideView.tsx',
-    'components/GenAiDataSecurityView.tsx'
+    'components/guide/parts.tsx'
   ];
 
   for (const compPath of components) {
@@ -62,7 +61,10 @@ test('Functional - Global Link Integrity, Format & Safety across all Data Catalo
     'data_saif.ts',
     'data_mcp.ts',
     'data_secure_mcp_guide.ts',
+    'data_secure_mcp_additions.ts',
     'data_genai_data_security.ts',
+    'data_best_practices.ts',
+    'data_start.ts',
     'tools_catalog.ts',
     'tool_details_catalog.ts',
     'incidents_catalog.ts',

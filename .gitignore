@@ -45,3 +45,6 @@ vite.config.ts.timestamp-*
 # Coverage and test artifacts
 coverage/
 .nyc_output/
+
+# Cloudflare CLI
+.cloudflare/

@@ -45,7 +45,10 @@ test('Security - Framework Data Catalogs URL Validation', (t) => {
     'data_agentic.ts',
     'data_agentic_applications.ts',
     'data_genai_data_security.ts',
+    'data_best_practices.ts',
+    'data_start.ts',
     'data_secure_mcp_guide.ts',
+    'data_secure_mcp_additions.ts',
     'data_mitre_atlas.ts',
     'data_tests.ts'
   ];

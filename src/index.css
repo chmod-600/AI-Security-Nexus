@@ -3,7 +3,158 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/*  Design tokens (RGB channels, consumed by tailwind.config.js)       */
+/*  n = neutral, a = accent, ok / wa / hi / da = status and severity.  */
+/*  Low steps are text, 500 is solid, high steps are tints.            */
+/* ------------------------------------------------------------------ */
 @layer base {
+  :root {
+    color-scheme: light;
+    --n-50: 10 12 16;
+    --n-100: 20 24 30;
+    --n-200: 30 36 44;
+    --n-300: 46 54 64;
+    --n-400: 72 81 92;
+    --n-500: 90 99 110;
+    --n-600: 116 125 136;
+    --n-700: 196 203 211;
+    --n-800: 221 226 231;
+    --n-850: 242 244 246;
+    --n-900: 255 255 255;
+    --n-950: 248 249 250;
+    --ink: 14 17 22;
+    --shadow: 20 28 40;
+    --a-50: 18 34 92;
+    --a-100: 22 40 112;
+    --a-200: 26 48 132;
+    --a-300: 30 56 156;
+    --a-400: 34 66 184;
+    --a-500: 40 80 208;
+    --a-600: 34 66 184;
+    --a-700: 28 54 150;
+    --a-800: 196 209 244;
+    --a-900: 218 227 250;
+    --a-950: 236 241 253;
+    --ok-50: 8 54 36;
+    --ok-100: 9 62 42;
+    --ok-200: 10 72 48;
+    --ok-300: 12 84 56;
+    --ok-400: 16 102 68;
+    --ok-500: 24 130 88;
+    --ok-600: 16 102 68;
+    --ok-700: 12 84 56;
+    --ok-800: 184 224 206;
+    --ok-900: 212 238 226;
+    --ok-950: 232 246 239;
+    --wa-50: 70 46 0;
+    --wa-100: 82 54 0;
+    --wa-200: 96 62 0;
+    --wa-300: 112 74 0;
+    --wa-400: 130 86 0;
+    --wa-500: 186 128 12;
+    --wa-600: 150 100 0;
+    --wa-700: 112 74 0;
+    --wa-800: 240 220 168;
+    --wa-900: 248 234 200;
+    --wa-950: 253 246 228;
+    --hi-50: 84 34 4;
+    --hi-100: 98 40 5;
+    --hi-200: 116 48 6;
+    --hi-300: 138 58 8;
+    --hi-400: 160 68 10;
+    --hi-500: 204 94 24;
+    --hi-600: 170 74 14;
+    --hi-700: 138 58 8;
+    --hi-800: 246 208 184;
+    --hi-900: 251 226 210;
+    --hi-950: 253 241 233;
+    --da-50: 92 14 18;
+    --da-100: 108 17 21;
+    --da-200: 126 20 25;
+    --da-300: 146 25 30;
+    --da-400: 172 32 38;
+    --da-500: 206 48 52;
+    --da-600: 172 32 38;
+    --da-700: 146 25 30;
+    --da-800: 246 196 196;
+    --da-900: 251 218 218;
+    --da-950: 254 238 238;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+    --n-50: 250 251 252;
+    --n-100: 238 241 244;
+    --n-200: 222 227 232;
+    --n-300: 200 207 214;
+    --n-400: 168 177 187;
+    --n-500: 146 155 166;
+    --n-600: 120 129 140;
+    --n-700: 70 78 88;
+    --n-800: 46 52 59;
+    --n-850: 33 37 43;
+    --n-900: 25 28 33;
+    --n-950: 17 19 23;
+    --ink: 244 246 248;
+    --shadow: 0 0 0;
+    --a-50: 234 240 255;
+    --a-100: 220 229 255;
+    --a-200: 200 214 255;
+    --a-300: 176 196 255;
+    --a-400: 150 176 255;
+    --a-500: 122 154 250;
+    --a-600: 100 132 230;
+    --a-700: 76 104 190;
+    --a-800: 50 68 122;
+    --a-900: 36 49 88;
+    --a-950: 27 36 62;
+    --ok-50: 222 246 234;
+    --ok-100: 206 240 222;
+    --ok-200: 184 232 208;
+    --ok-300: 156 220 188;
+    --ok-400: 122 204 162;
+    --ok-500: 84 178 132;
+    --ok-600: 62 150 108;
+    --ok-700: 46 116 84;
+    --ok-800: 32 78 58;
+    --ok-900: 25 57 43;
+    --ok-950: 20 40 32;
+    --wa-50: 253 244 220;
+    --wa-100: 250 236 200;
+    --wa-200: 246 224 170;
+    --wa-300: 240 210 136;
+    --wa-400: 230 192 100;
+    --wa-500: 212 168 66;
+    --wa-600: 180 138 44;
+    --wa-700: 138 106 34;
+    --wa-800: 88 68 26;
+    --wa-900: 62 50 24;
+    --wa-950: 42 36 22;
+    --hi-50: 254 236 224;
+    --hi-100: 252 222 204;
+    --hi-200: 250 206 180;
+    --hi-300: 246 186 150;
+    --hi-400: 240 164 118;
+    --hi-500: 224 136 82;
+    --hi-600: 194 110 60;
+    --hi-700: 148 84 48;
+    --hi-800: 96 56 34;
+    --hi-900: 68 42 28;
+    --hi-950: 46 31 23;
+    --da-50: 255 234 234;
+    --da-100: 254 218 218;
+    --da-200: 252 200 200;
+    --da-300: 248 176 176;
+    --da-400: 242 146 146;
+    --da-500: 226 104 104;
+    --da-600: 196 78 78;
+    --da-700: 150 60 60;
+    --da-800: 98 42 44;
+    --da-900: 70 34 36;
+    --da-950: 48 26 28;
+  }
+
   html {
     overflow-x: hidden;
     -webkit-text-size-adjust: 100%;
@@ -13,10 +164,13 @@
   body {
     min-width: 320px;
     min-height: 100vh;
-    overflow-x: hidden;
-    font-family: 'Inter', sans-serif;
-    background-color: #020617;
-    color: #e2e8f0;
+    /* clip, not hidden: a second scroll container here would break position: sticky */
+    overflow-x: clip;
+    font-family: 'IBM Plex Sans', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
+    background-color: rgb(var(--n-950));
+    color: rgb(var(--n-300));
   }
 
   button,
@@ -24,6 +178,28 @@
   input,
   select {
     touch-action: manipulation;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  [tabindex]:focus-visible {
+    outline: 2px solid rgb(var(--a-500));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--a-800));
+    color: rgb(var(--ink));
   }
 
   pre,
@@ -47,12 +223,16 @@
   min-width: 0;
 }
 
-.mobile-header {
+.site-header {
   padding-top: env(safe-area-inset-top);
-  height: calc(4rem + env(safe-area-inset-top));
+  height: calc(3.5rem + env(safe-area-inset-top));
 }
 
-.app-sidebar {
+.app-main {
+  padding-top: calc(3.5rem + env(safe-area-inset-top));
+}
+
+.site-drawer {
   padding-top: env(safe-area-inset-top);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -63,69 +243,11 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 0.625rem;
-}
-
-.mobile-menu-button:focus-visible,
-.app-sidebar a:focus-visible,
-.app-sidebar button:focus-visible {
-  outline: 2px solid #22d3ee;
-  outline-offset: 2px;
-}
-
-.threat-map-scroll {
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-gutter: stable;
-}
-
-.threat-tabs {
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-}
-
-.threat-tabs > button {
-  min-height: 2.75rem;
-  scroll-snap-align: start;
 }
 
 @media (max-width: 767.98px) {
-  .app-main {
-    padding-top: calc(4rem + env(safe-area-inset-top));
-  }
-
   .app-content {
-    padding-top: 1rem;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom));
-  }
-
-  .app-sidebar {
-    width: min(20rem, calc(100vw - 2rem));
-    max-width: 100%;
-    box-shadow: 1.5rem 0 4rem rgb(0 0 0 / 0.45);
-  }
-
-  .mobile-nav-overlay {
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .threat-tabs {
-    position: sticky;
-    top: calc(4rem + env(safe-area-inset-top));
-    z-index: 20;
-    margin-right: -0.75rem;
-    margin-left: -0.75rem;
-    padding-right: 0.75rem;
-    padding-left: 0.75rem;
-    background: rgb(2 6 23 / 0.94);
-    backdrop-filter: blur(14px);
-  }
-
-  .app-backdrop-orb {
-    width: 18rem;
-    height: 18rem;
-    filter: blur(80px);
   }
 
   main h1,
@@ -134,23 +256,18 @@
   main p,
   main li,
   main a,
-  main button,
   main dd {
     overflow-wrap: anywhere;
+  }
+
+  main button {
+    overflow-wrap: break-word;
   }
 }
 
 @media (max-width: 575.98px) {
   .app-content > * {
     min-width: 0;
-  }
-
-  .threat-map-scroll {
-    scroll-snap-type: x proximity;
-  }
-
-  .threat-map-scroll > svg {
-    scroll-snap-align: start;
   }
 }
 
@@ -162,219 +279,28 @@
     scrollbar-width: none;
 }
 
+/* Long lists: the first items, then a "Show all" button (utils/useFold.tsx). Printing shows everything. */
+@media screen {
+  .fold-4 > :nth-child(n + 5),
+  .fold-5 > ul > :nth-child(n + 6),
+  .fold-6 > ul > :nth-child(n + 7) {
+    display: none;
+  }
+}
+
 /* Content visibility & layout containment optimization for long lists */
 .content-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 180px;
 }
 
-/* GPU hardware acceleration for critical animated layers */
-.gpu-accelerated {
-  transform: translateZ(0);
-  backface-visibility: hidden;
-  perspective: 1000px;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Homepage animation system                                          */
-/* ------------------------------------------------------------------ */
-
-/* Scroll-reveal */
-.reveal {
-  opacity: 1;
-  transform: none;
-}
-
-@media (min-width: 768px) {
-  .reveal {
-    opacity: 0;
-    transform: translateY(18px);
-    transition:
-      opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-      border-color 0.3s ease,
-      background-color 0.3s ease,
-      box-shadow 0.3s ease,
-      color 0.3s ease;
-  }
-  .reveal.is-visible {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-/* Fade-up entrance (hero, spotlight) */
-@keyframes fade-up {
-  from { opacity: 0; transform: translateY(14px); }
-  to   { opacity: 1; transform: none; }
-}
-.animate-fade-up {
-  animation: fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-/* Animated grid background (hardware-compositor accelerated) */
-.bg-grid-animated {
-  position: absolute;
-  top: -44px;
-  left: -44px;
-  width: calc(100% + 44px);
-  height: calc(100% + 44px);
-  background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.07) 1px, transparent 1px);
-  background-size: 44px 44px;
-  animation: grid-pan 9s linear infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  pointer-events: none;
-}
-@keyframes grid-pan {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(44px, 44px, 0); }
-}
-
-/* Aurora blobs (GPU compositor accelerated) */
-.aurora-blob {
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  contain: paint;
-  pointer-events: none;
-}
-
-@keyframes aurora-a {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33%      { transform: translate3d(60px, 40px, 0) scale(1.15); }
-  66%      { transform: translate3d(-30px, 70px, 0) scale(0.95); }
-}
-@keyframes aurora-b {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  33%      { transform: translate3d(-70px, 30px, 0) scale(1.1); }
-  66%      { transform: translate3d(40px, -40px, 0) scale(0.9); }
-}
-@keyframes aurora-c {
-  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
-  50%      { transform: translate3d(50px, -50px, 0) scale(1.2); }
-}
-.animate-aurora-a {
-  animation: aurora-a 18s ease-in-out infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-.animate-aurora-b {
-  animation: aurora-b 22s ease-in-out infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-.animate-aurora-c {
-  animation: aurora-c 26s ease-in-out infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-
-/* Typewriter caret */
-@keyframes caret-blink {
-  0%, 45% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.animate-caret { animation: caret-blink 1s step-end infinite; }
-
-/* Tool marquees (GPU compositor accelerated with layer containment) */
-@keyframes marquee {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(-50%, 0, 0); }
-}
-@keyframes marquee-reverse {
-  from { transform: translate3d(-50%, 0, 0); }
-  to   { transform: translate3d(0, 0, 0); }
-}
-.animate-marquee {
-  animation: marquee 420s linear infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  contain: layout paint;
-}
-.animate-marquee-reverse {
-  animation: marquee-reverse 460s linear infinite;
-  will-change: transform;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  contain: layout paint;
-}
-
-/* App fixed backdrop containment */
-.app-backdrop {
-  contain: strict;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-}
-.app-backdrop-orb {
-  contain: paint;
-  transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  will-change: transform;
-}
-
-/* Spotlight progress bar */
-@keyframes spotProgress {
-  from { width: 0%; }
-  to   { width: 100%; }
-}
-
-/* ------------------------------------------------------------------ */
-/*  Page View, Modal & Accordion Transition System                    */
-/* ------------------------------------------------------------------ */
-
-/* Modern Grid-Based Smooth Accordion */
-.accordion-grid {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
-  opacity: 0;
-}
-
-.accordion-grid.is-expanded {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-
-.accordion-overflow {
-  overflow: hidden;
-  min-height: 0;
-}
-
-
-/* Global Page View Transitions */
-@keyframes page-enter {
-  0% {
-    opacity: 0;
-    transform: translateY(12px) scale(0.996);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.animate-page-enter,
-.page-view-transition {
-  animation: page-enter 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
 /* Modal Window Entrance Animations */
 @keyframes modal-backdrop-enter {
   0% {
     opacity: 0;
-    backdrop-filter: blur(0px);
   }
   100% {
     opacity: 1;
-    backdrop-filter: blur(12px);
   }
 }
 
@@ -401,16 +327,6 @@
 
 /* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
-  .bg-grid-animated,
-  .animate-aurora-a,
-  .animate-aurora-b,
-  .animate-aurora-c,
-  .animate-marquee,
-  .animate-marquee-reverse,
-  .animate-fade-up,
-  .animate-page-enter,
-  .page-view-transition,
   .animate-modal-backdrop,
   .animate-modal-card {
     animation: none !important;
@@ -420,3 +336,20 @@
   }
 }
 
+/* On paper: the content only, black on white, never cut by a fixed bar */
+@media print {
+  .site-header,
+  .site-footer,
+  .section-nav,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-main {
+    padding-top: 0;
+  }
+
+  .content-auto {
+    content-visibility: visible;
+  }
+}

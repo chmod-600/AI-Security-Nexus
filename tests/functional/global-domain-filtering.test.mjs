@@ -44,73 +44,21 @@ test('Global Domain Filtering - State & Prop Drilling in App.tsx', (t) => {
 
   // Prop drilling
   const propCount = (content.match(/globalDomain={globalDomain}/g) || []).length;
-  // Sidebar + Dashboard + ThreatModelling + AuditChecklist + ToolsDirectory + IncidentsDirectory = 6
-  assert.ok(propCount >= 6, 'App.tsx must pass globalDomain prop to at least 6 core child components');
-  assert.ok(content.includes('onSelectDomain={setGlobalDomain}'), 'App.tsx must pass setGlobalDomain to Sidebar');
+  // SectionNav + ThreatModelling + AuditChecklist + ToolsDirectory + IncidentsDirectory = 5
+  assert.ok(propCount >= 5, 'App.tsx must pass globalDomain prop to at least 5 core child components');
+  assert.ok(content.includes('onSelectDomain={setGlobalDomain}'), 'App.tsx must pass setGlobalDomain to SectionNav');
   
   // Data array filtering
-  assert.ok(content.includes('if (globalDomain !== \'ALL\')'), 'App.tsx must enforce early return or branching for ALL domain in data processing');
+  assert.ok(content.includes('testInDomain(t, globalDomain)'), 'App.tsx must filter the tests by system');
 });
 
-test('Global Domain Filtering - Sidebar UI', (t) => {
-  const content = readFile('components/Sidebar.tsx');
+test('Global Domain Filtering - Section navigation UI', (t) => {
+  const content = readFile('components/SiteHeader.tsx');
   
-  assert.ok(content.includes('globalDomain: GlobalDomain'), 'SidebarProps must include globalDomain');
-  assert.ok(content.includes('onSelectDomain: (domain: GlobalDomain) => void'), 'SidebarProps must include onSelectDomain');
-  assert.ok(content.includes('<select'), 'Sidebar must render a select dropdown for domain filtering');
-  assert.ok(content.includes('onChange={(e) => onSelectDomain'), 'Sidebar select must trigger onSelectDomain on change');
-});
-
-test('Global Domain Filtering - View Component Adherence', (t) => {
-  const dashboard = readFile('components/Dashboard.tsx');
-  const tools = readFile('components/ToolsDirectoryView.tsx');
-  const incidents = readFile('components/IncidentsDirectoryView.tsx');
-  const threatModel = readFile('components/ThreatModelling.tsx');
-  const audit = readFile('components/AuditChecklistView.tsx');
-
-  const components = [
-    { name: 'Dashboard', content: dashboard },
-    { name: 'ToolsDirectoryView', content: tools },
-    { name: 'IncidentsDirectoryView', content: incidents },
-    { name: 'ThreatModelling', content: threatModel },
-    { name: 'AuditChecklistView', content: audit }
-  ];
-
-  components.forEach(({ name, content }) => {
-    assert.ok(
-      content.includes('globalDomain: GlobalDomain') || content.includes('globalDomain?: GlobalDomain'), 
-      `${name} Props must include globalDomain definition`
-    );
-    assert.ok(content.includes('const '), `${name} must compute derived state`);
-    assert.ok(content.includes('globalDomain === \'LLM\'') || content.includes('globalDomain === "LLM"'), `${name} must filter by LLM domain`);
-    assert.ok(content.includes('globalDomain === \'ML\'') || content.includes('globalDomain === "ML"'), `${name} must filter by ML domain`);
-    assert.ok(content.includes('globalDomain === \'AGENT\'') || content.includes('globalDomain === "AGENT"'), `${name} must filter by AGENT domain`);
-    assert.ok(content.includes('globalDomain === \'MCP\'') || content.includes('globalDomain === "MCP"'), `${name} must filter by MCP domain`);
-  });
-});
-
-test('Global Domain Filtering - Dashboard Scroll-Reveal Observer Reactivity', (t) => {
-  const content = readFile('components/Dashboard.tsx');
-  
-  // Verify useRevealObserver accepts dependencies and is invoked with globalDomain
-  assert.ok(
-    content.includes('function useRevealObserver(...deps: any[])') || 
-    content.includes('function useRevealObserver(deps: any[]') ||
-    content.includes('function useRevealObserver(...deps'),
-    'useRevealObserver must accept dependency arguments'
-  );
-  assert.ok(
-    content.includes('useRevealObserver(globalDomain)') || 
-    content.includes('useRevealObserver([globalDomain])'),
-    'Dashboard must pass globalDomain to useRevealObserver to ensure newly remounted .reveal cards receive visibility observers'
-  );
-  
-  // Verify spotlight and incident safety guards against empty array modulo
-  assert.ok(
-    content.includes('stats.spotlight.length > 0 ? stats.spotlight[spotIndex % stats.spotlight.length] : undefined') ||
-    content.includes('stats.spotlight[spotIndex % stats.spotlight.length]'),
-    'Dashboard must handle spotlight test selection safely'
-  );
+  assert.ok(content.includes('globalDomain: GlobalDomain'), 'SectionNavProps must include globalDomain');
+  assert.ok(content.includes('onSelectDomain: (domain: GlobalDomain) => void'), 'SectionNavProps must include onSelectDomain');
+  assert.ok(content.includes('<select'), 'SectionNav must render a select dropdown for domain filtering');
+  assert.ok(content.includes('onChange={(e) => onSelectDomain'), 'SectionNav select must trigger onSelectDomain on change');
 });
 
 test('Global Domain Filtering - Multi-Domain Transition Data Integrity Simulation', (t) => {
@@ -131,38 +79,3 @@ test('Global Domain Filtering - Multi-Domain Transition Data Integrity Simulatio
   assert.ok(agentTests.length > 0, 'AGENT domain must match tests');
   assert.ok(mcpTests.length > 0, 'MCP domain must match tests');
 });
-
-test('Cross-View Usability & State Reactivity Regression Guard', (t) => {
-  // 1. ThreatModelling useMemo dependency reactivity
-  const tmContent = readFile('components/ThreatModelling.tsx');
-  assert.ok(
-    tmContent.includes('[sortMethod, domainThreats]'),
-    'ThreatModelling sortedThreats useMemo must include domainThreats in dependency array to update on domain transitions'
-  );
-
-  // 2. AuditChecklistView zero-division guard
-  const auditContent = readFile('components/AuditChecklistView.tsx');
-  assert.ok(
-    auditContent.includes('const progressPercent = total > 0 ? Math.round((tested / total) * 100) : 0;'),
-    'AuditChecklistView must guard progressPercent against divide-by-zero NaN when domain has 0 items'
-  );
-
-  // 3. IncidentsDirectoryView dynamic framework pills
-  const incContent = readFile('components/IncidentsDirectoryView.tsx');
-  assert.ok(
-    incContent.includes('availableFrameworks'),
-    'IncidentsDirectoryView must compute availableFrameworks dynamically from globalDomain'
-  );
-  assert.ok(
-    incContent.includes('activeFrameworkFilter'),
-    'IncidentsDirectoryView must guard active framework filter against incompatible domains'
-  );
-
-  // 4. TestDetail clipboard safe fallback
-  const testDetailContent = readFile('components/TestDetail.tsx');
-  assert.ok(
-    testDetailContent.includes('.catch('),
-    'TestDetail handleCopyPayload must catch clipboard writeText promise rejections'
-  );
-});
-

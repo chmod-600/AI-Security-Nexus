@@ -1,7 +1,7 @@
 # System Architecture & Technical Design
 
 > **Project**: AI Security Nexus (OWASP-AI-Testing-Bible)  
-> **Type**: High-Performance Client-Side SPA (Single Page Application)  
+> **Type**: Static site, every page written as HTML at build time, then taken over by React  
 > **Framework**: React 18, TypeScript, Tailwind CSS, Bootstrap Grid SCSS, Vite 6
 
 ---
@@ -40,15 +40,16 @@ graph TD
     end
 
     subgraph UI View Components
-        V1[Dashboard.tsx - Global Metrics & Framework Cards]
-        V2[ThreatModelling.tsx - SVG AI System Architecture & SAIF Flow]
-        V3[OwaspTop10View.tsx - Generic Accordion Framework Viewer]
+        V1[HomeView.tsx - Search, Topics, Frameworks, Guides]
+        V2[ThreatModelling.tsx - SAIF risk map and Top 10 map]
+        V3[OwaspTop10View.tsx - Framework list and risk pages]
         V4[AgenticTop10View.tsx - Dual Mode ASI & AST Navigator]
-        V5[SecureMcpGuideView.tsx - MCP Hardening & Checklist]
+        V5[guide/GuideReader.tsx - Shared reader for the four long documents]
         V6[GenAiDataSecurityView.tsx - DSGAI & AI-DSPM Navigator]
         V7[TestList.tsx - Filterable Test Case Library]
-        V8[TestDetail.tsx - Attack Vector & Remediation Drilldown]
-        V9[Sidebar.tsx - Collapsible Navigation Bar]
+        V8[TestDetail.tsx - One page per test]
+        V10[MitreAtlasView.tsx - ATLAS index and technique pages]
+        V9[SiteHeader.tsx - Five-section Navigation]
 
         App --> V9
         App --> V1
@@ -59,6 +60,7 @@ graph TD
         App --> V6
         App --> V7
         App --> V8
+        App --> V10
     end
 ```
 
@@ -66,26 +68,21 @@ graph TD
 
 ## 2. Component Hierarchy & Navigation Routing
 
-The application avoids heavy URL-routing libraries in favor of high-speed deterministic state switching in [`App.tsx`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/src/App.tsx):
+Every page has a real address, such as `/ai-security-nexus/owasp-llm-top-10/llm01-2026-prompt-injection/`.
 
-- **State Model**:
-  - `currentView`: `'dashboard' | 'tests' | 'detail' | 'threat-model' | 'owasp-top10' | 'owasp-ml-top10' | 'owasp-agent-top10' | 'owasp-saif-top10' | 'owasp-mcp-top10' | 'secure-mcp-guide' | 'genai-data-security'`
-  - `activePillar`: `Pillar | 'ALL' | 'TOP10' | 'MLTOP10' | 'AGENTTOP10' | 'SAIFTOP10' | 'MCPTOP10' | 'SECUREMCPGUIDE' | 'GENAIDATASECURITY'`
-  - `selectedTest`: `TestItem | null`
-  - `owaspTargetId`: `string | null` (used to auto-expand an entry when jumping from dashboard or threat model)
-  - `isSidebarOpen`: `boolean` (mobile responsive drawer state)
+- [`routing.ts`](../src/routing.ts): turns a reference (`#/LLM01:2026`, used by data and components) into the public address, and an address into a `Place` (view, pillar, id). References were the addresses of the site until December 2026, so old links go through the same code.
+- [`routes.generated.ts`](../src/routes.generated.ts): the table of addresses, written by `npm run routes:sync`. An entry keeps its address when its title changes.
+- [`navigate.ts`](../src/utils/navigate.ts): moves between pages without a reload and remembers the scroll position for Back.
+- [`App.tsx`](../src/App.tsx): draws the view of the current `Place`, and sets title and canonical address.
+- [`navigation.ts`](../src/navigation.ts): the views and the five sections of the menu.
 
 ---
 
-## 3. Interactive Threat Modeling & SVG Visualization Engine
+## 3. Risk Map
 
-In [`components/ThreatModelling.tsx`](file:///Users/gabrielemossino/Documents/GitHub/OWASP-AI-Testing-Bible/undefinedThreatModelling.tsx):
-- **Visual AI Pipeline**: A graphical SVG representation of the 4 AI Architecture Layers:
-  1. **Application Layer**: User interface, API gateways, agent planners, orchestrators.
-  2. **Model Layer**: LLMs, fine-tuned weights, embeddings, inference pipelines.
-  3. **Data Layer**: RAG corpora, vector databases, training datasets, caches.
-  4. **Infrastructure Layer**: MCP servers, compute clusters, execution sandboxes, storage.
-- **SAIF Risk Flow**: An interactive lifecycle matrix showing where each risk is **Introduced**, **Exposed**, and **Mitigated**, with deep linking directly into the corresponding security test cases or framework views.
+[`ThreatModelling.tsx`](../src/components/ThreatModelling.tsx) shows two maps:
+- **Google SAIF risk map**: 16 parts of a system in 4 layers (application, model, infrastructure, data). For each of the 15 risks it shows where the risk starts, where it shows and where to stop it, with Google's controls and owners. Data: [`data_saif_map.ts`](../src/data/data_saif_map.ts). Figure: [`SaifMap.tsx`](../src/components/figures/SaifMap.tsx), also used on each SAIF risk page. Shown only when no system filter is set.
+- **Top 10 risks on one system**: every Top 10 entry placed on our own system diagram, from [`data_attack_paths.ts`](../src/data/data_attack_paths.ts). This map is ours and is labelled as such.
 
 ---
 
@@ -93,4 +90,6 @@ In [`components/ThreatModelling.tsx`](file:///Users/gabrielemossino/Documents/Gi
 
 - **Bundling**: Vite 6 transforms React JSX/TSX and PostCSS/Tailwind styles into static assets under `dist/`.
 - **Content Security Policy (CSP)**: Handled at build-time in `vite.config.ts`, injecting strict CSP meta headers to prevent XSS and data exfiltration.
-- **Base Path Resolution**: In `vite.config.ts`, dynamic base path resolution (`process.env.BASE_PATH || (repo ? '/'+repo+'/' : '/')`) ensures correct asset paths whether running on custom domains or GitHub Pages project subpaths.
+- **Pages**: `scripts/prerender.mjs` draws every page with [`server/render.tsx`](../src/server/render.tsx) and writes complete HTML with title, description, canonical address and structured data (schema.org), then `sitemap.xml`, `llms.txt`, `404.html` and `_headers`.
+- **Base Path**: `BASE` in [`site.ts`](../src/site.ts), used by Vite, the addresses and the Worker.
+- **Hosting**: a Cloudflare Worker with files only ([`cloudflare.config.ts`](../cloudflare.config.ts)).

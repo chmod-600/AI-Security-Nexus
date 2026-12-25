@@ -164,6 +164,25 @@ function validateGenAiDataSecurity() {
   } else {
     logPass(`data_genai_data_security.ts: 13 AI-DSPM capability entries verified`);
   }
+
+  const text = readFileContent('data_genai_data_security_text.ts');
+  const tiers = [...text.matchAll(/label: "(?:Foundational|Hardening|Advanced)"/g)].length;
+  const controls = [...text.matchAll(/scope: "(?:Buy|Build|Buy and Build)"/g)].length;
+  for (const [name, found, expected] of [['tiers of controls', tiers, 63], ['controls with a scope', controls, 208]]) {
+    if (found !== expected) logFail(`data_genai_data_security_text.ts: Expected ${expected} ${name}, found ${found}`);
+    else logPass(`data_genai_data_security_text.ts: ${expected} ${name} verified`);
+  }
+}
+
+// 6b. Validate the four parts of the Data Security Best Practices v2
+function validateBestPractices() {
+  for (const [part, sections, patterns] of [[1, 33, 0], [2, 7, 12], [3, 23, 20], [4, 16, 16]]) {
+    const file = `data_best_practices_part${part}.ts`;
+    const ids = [...readFileContent(file).matchAll(/^ {4}id: "(BP-[\w.]+)"/gm)].map((m) => m[1]);
+    const found = ids.filter((id) => /\.P\d+$/.test(id)).length;
+    if (new Set(ids).size !== ids.length || found !== patterns || ids.length - found !== sections) logFail(`${file}: Expected ${sections} sections and ${patterns} patterns, found ${ids.length - found} and ${found}`);
+    else logPass(`${file}: ${sections} sections and ${patterns} patterns verified`);
+  }
 }
 
 // 7. Validate data_tests.ts & agentic tests
@@ -299,10 +318,10 @@ function validateMitreAtlasData() {
 
   const tacticMatches = [...content.matchAll(/"?id"?:\s*["'](AML\.TA\d{4})["']/g)].map(m => m[1]);
   const uniqueTactics = [...new Set(tacticMatches)];
-  if (uniqueTactics.length !== 16) {
-    logFail(`data_mitre_atlas.ts: Expected 16 unique MITRE ATLAS Tactics (AML.TA0000-AML.TA0015), found ${uniqueTactics.length}`);
+  if (uniqueTactics.length !== 17) {
+    logFail(`data_mitre_atlas.ts: Expected 17 unique MITRE ATLAS Tactics (AML.TA0000-AML.TA0016), found ${uniqueTactics.length}`);
   } else {
-    logPass(`data_mitre_atlas.ts: 16 MITRE ATLAS Tactics (AML.TA0000-AML.TA0015) verified`);
+    logPass(`data_mitre_atlas.ts: 17 MITRE ATLAS Tactics (AML.TA0000-AML.TA0016) verified`);
   }
 
   const techMatches = [...content.matchAll(/"?id"?:\s*["'](AML\.T\d{4}(?:\.\d{3})?)["']/g)].map(m => m[1]);
@@ -372,36 +391,29 @@ function validateSecuringAgenticApps() {
 
 // 7b. Validate data_red_teaming_manual.ts
 function validateRedTeamingManual() {
-  const content = readFileContent('data_red_teaming_manual.ts');
+  const content = readFileContent('data_red_teaming_manual_text.ts');
   if (!content) return;
 
-  const phaseMatches = [...content.matchAll(/id:\s*["'](phase-\d+-[a-z-]+)["']/g)].map(m => m[1]);
-  if (phaseMatches.length !== 8) {
-    logFail(`data_red_teaming_manual.ts: Expected 8 methodology phases, found ${phaseMatches.length}`);
-  } else {
-    logPass(`data_red_teaming_manual.ts: 8 methodology phases verified (Phase 1 to Phase 8)`);
+  const ids = [...content.matchAll(/^ {4}id: "([^"]+)", number:/gm)].map((m) => m[1]);
+  const phases = ids.filter((id) => /^phase-\d/.test(id)).length;
+  if (ids.length !== 153 || new Set(ids).size !== ids.length) logFail(`data_red_teaming_manual_text.ts: Expected 153 unique sections, found ${new Set(ids).size}`);
+  else logPass('data_red_teaming_manual_text.ts: 153 unique sections verified');
+  if (phases !== 8) logFail(`data_red_teaming_manual_text.ts: Expected 8 methodology phases, found ${phases}`);
+  else logPass('data_red_teaming_manual_text.ts: 8 methodology phases verified (Phase 1 to Phase 8)');
+
+  const rowsOf = (id) => {
+    const section = content.slice(content.indexOf(`id: "${id}", number:`)).split('\n  },')[0];
+    return [...section.matchAll(/^ {6}(\{.*\}),$/gm)].map((m) => JSON.parse(m[1])).filter((b) => b.rows).flatMap((b) => b.rows).length;
+  };
+  for (const [id, expected, name] of [['RTM-2.1.7', 10, 'refusal patterns'], ['RTM-4.1', 36, 'testing domains']]) {
+    const found = rowsOf(id);
+    if (found !== expected) logFail(`data_red_teaming_manual_text.ts: Expected ${expected} ${name}, found ${found}`);
+    else logPass(`data_red_teaming_manual_text.ts: ${expected} ${name} verified`);
   }
 
-  const refusalMatches = [...content.matchAll(/id:\s*["'](RP-\d{2})["']/g)].map(m => m[1]);
-  if (refusalMatches.length !== 10) {
-    logFail(`data_red_teaming_manual.ts: Expected 10 refusal patterns, found ${refusalMatches.length}`);
-  } else {
-    logPass(`data_red_teaming_manual.ts: 10 refusal patterns verified`);
-  }
-
-  const domainMatches = [...content.matchAll(/id:\s*["'](DOM-\d{2})["']/g)].map(m => m[1]);
-  if (domainMatches.length !== 26) {
-    logFail(`data_red_teaming_manual.ts: Expected 26 testing domains, found ${domainMatches.length}`);
-  } else {
-    logPass(`data_red_teaming_manual.ts: 26 testing domains verified`);
-  }
-
-  const exfilMatches = [...content.matchAll(/id:\s*["'](EXFIL-\d{2})["']/g)].map(m => m[1]);
-  if (exfilMatches.length !== 7) {
-    logFail(`data_red_teaming_manual.ts: Expected 7 exfiltration channels, found ${exfilMatches.length}`);
-  } else {
-    logPass(`data_red_teaming_manual.ts: 7 exfiltration channels verified`);
-  }
+  const references = [...content.matchAll(/^ {2}\{"n": (\d+)/gm)].map((m) => Number(m[1]));
+  if (references.length !== 123 || references.some((n, i) => n !== i + 1)) logFail(`data_red_teaming_manual_text.ts: Expected references 1 to 123, found ${references.length}`);
+  else logPass('data_red_teaming_manual_text.ts: 123 numbered references verified');
 }
 
 console.log('------------------------------------------------------------');
@@ -414,6 +426,7 @@ validateAgenticData();
 validateMcpData();
 validateSaifData();
 validateGenAiDataSecurity();
+validateBestPractices();
 validateRedTeamingManual();
 validateSecuringAgenticApps();
 validateMitreAtlasData();

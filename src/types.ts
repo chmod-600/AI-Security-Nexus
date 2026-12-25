@@ -196,9 +196,3 @@ export interface FrameworkOverview {
   resources: ExternalResource[];
 }
 
-export interface Stat {
-  label: string;
-  value: string | number;
-  icon: any;
-  color: string;
-}

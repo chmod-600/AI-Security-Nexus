@@ -66,70 +66,22 @@ test('CSS Safety - index.css contains no data:text/html URIs in url() values', (
 
 // ─── 2. Reduced Motion Compliance ────────────────────────────────────────────
 
-test('CSS Animation Safety - prefers-reduced-motion block disables all defined animations', (t) => {
+test('CSS Animation Safety - prefers-reduced-motion block disables all defined animations', () => {
   const content = readFile('index.css');
+  const at = content.indexOf('@media (prefers-reduced-motion: reduce)');
+  assert.ok(at > 0, 'index.css must include @media (prefers-reduced-motion: reduce) for vestibular disorder users');
+  const reduced = content.slice(at);
 
-  // Must contain the media query
-  assert.ok(
-    content.includes('@media (prefers-reduced-motion: reduce)'),
-    'index.css must include @media (prefers-reduced-motion: reduce) for vestibular disorder users'
-  );
-
-  // Extract the reduced-motion block
-  const reducedBlock = content.match(/@media\s*\(\s*prefers-reduced-motion:\s*reduce\s*\)\s*\{([\s\S]*?)\}/);
-  assert.ok(reducedBlock, 'prefers-reduced-motion block must be parseable');
-
-  const blockContent = reducedBlock[1];
-
-  // All animation classes defined in the file must be disabled in this block
-  const animationClassesInFile = [
-    '.animate-aurora-a',
-    '.animate-aurora-b',
-    '.animate-aurora-c',
-    '.animate-marquee',
-    '.animate-marquee-reverse',
-    '.animate-fade-up',
-  ];
-
-  for (const cls of animationClassesInFile) {
-    assert.ok(
-      blockContent.includes(cls) || content.match(new RegExp(`${cls.replace('.', '\\.')}[^{]*\\{[^}]*animation:\\s*none`, 'i')),
-      `prefers-reduced-motion block must disable ${cls}`
-    );
-  }
+  // Every class that starts an animation, read from the file rather than listed by hand
+  const animated = [...content.slice(0, at).matchAll(/([^{}]+)\{[^{}]*\banimation:[^{}]*\}/g)]
+    .flatMap((m) => m[1].match(/\.[\w-]+/g) || []);
+  assert.ok(animated.length >= 2, 'expected the modal animations');
+  for (const cls of animated) assert.ok(reduced.includes(cls), `prefers-reduced-motion block must disable ${cls}`);
+  assert.ok(reduced.includes('animation: none !important'));
 });
 
-test('CSS Animation Safety - .reveal class defaults to opacity:1 and transform:none outside media query', (t) => {
-  const content = readFile('index.css');
-
-  // The .reveal class must have a default (outside media queries) that is visible
-  // This prevents blank-screen on mobile where IntersectionObserver may not fire
-  assert.ok(content.includes('.reveal'), 'index.css must define .reveal class');
-
-  // Find the first .reveal definition (not inside a media query)
-  const revealDefaultMatch = content.match(/\.reveal\s*\{([^}]*)\}/);
-  assert.ok(revealDefaultMatch, '.reveal class must have a top-level definition');
-
-  const revealProps = revealDefaultMatch[1];
-  assert.ok(
-    revealProps.includes('opacity: 1') || revealProps.includes('opacity:1'),
-    '.reveal default (outside media query) must set opacity: 1 for 0ms mobile first paint'
-  );
-  assert.ok(
-    revealProps.includes('transform: none') || revealProps.includes('transform:none'),
-    '.reveal default (outside media query) must set transform: none for 0ms mobile first paint'
-  );
-});
-
-test('CSS Animation Safety - .reveal hidden state is only applied at min-width: 768px', (t) => {
-  const content = readFile('index.css');
-
-  // The opacity:0 / translateY state should only be inside a min-width media query
-  const mobileRestrictedMatch = content.match(/@media\s*\(min-width:\s*768px\)\s*\{([^}]*\.reveal[^}]*\{[^}]*opacity:\s*0[^}]*\})/s);
-  assert.ok(
-    mobileRestrictedMatch,
-    '.reveal opacity:0 state must be restricted to @media (min-width: 768px) to avoid blank-screen on mobile'
-  );
+test('CSS Animation Safety - no content waits for a scroll observer to become visible', () => {
+  assert.ok(!/\.reveal\b/.test(readFile('index.css')), 'Scroll-reveal hides content until JavaScript runs: do not reintroduce it');
 });
 
 // ─── 3. Layout Safety Constraints ────────────────────────────────────────────
@@ -143,6 +95,11 @@ test('CSS Layout Safety - body sets min-width: 320px to prevent extreme viewport
   );
 });
 
+test('CSS Layout Safety - body does not become a second scroll container', () => {
+  const body = readFile('index.css').match(/\n  body \{([\s\S]*?)\n  \}/)[1];
+  assert.match(body, /overflow-x: clip;/, 'overflow-x: hidden on both html and body disables position: sticky everywhere');
+});
+
 test('CSS Layout Safety - overflow-x: hidden on html and body prevents horizontal scroll attacks', (t) => {
   const content = readFile('index.css');
 
@@ -153,28 +110,6 @@ test('CSS Layout Safety - overflow-x: hidden on html and body prevents horizonta
 });
 
 // ─── 4. GPU Acceleration Safety ──────────────────────────────────────────────
-
-test('CSS Animation Safety - .gpu-accelerated does not use transform-based scroll jacking', (t) => {
-  const content = readFile('index.css');
-
-  assert.ok(content.includes('.gpu-accelerated'), 'index.css must define .gpu-accelerated utility');
-
-  const gpuBlock = content.match(/\.gpu-accelerated\s*\{([^}]+)\}/);
-  assert.ok(gpuBlock, '.gpu-accelerated block must be parseable');
-
-  // Must only use harmless transform and backface-visibility for compositing
-  const props = gpuBlock[1];
-  assert.ok(
-    props.includes('transform: translateZ(0)') || props.includes('transform:translateZ(0)'),
-    '.gpu-accelerated must use transform: translateZ(0) for GPU layer promotion'
-  );
-  assert.ok(
-    !props.includes('transform: rotate') &&
-    !props.includes('transform: scale') &&
-    !props.includes('position: fixed'),
-    '.gpu-accelerated must not override position or apply visual transforms that could cause layout shifts'
-  );
-});
 
 // ─── 5. Tailwind Directives Ordering ─────────────────────────────────────────
 

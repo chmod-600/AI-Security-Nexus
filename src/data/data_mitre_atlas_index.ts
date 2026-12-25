@@ -11,11 +11,11 @@ export interface MitreAtlasIndexEntry {
 }
 
 export const MITRE_ATLAS_SUMMARY = {
-  "version": "2026.11",
-  "lastUpdated": "2026-11-27",
-  "totalTactics": 16,
-  "totalTechniques": 235,
-  "totalSubtechniques": 98,
+  "version": "2026.12",
+  "lastUpdated": "2026-12-23",
+  "totalTactics": 17,
+  "totalTechniques": 240,
+  "totalSubtechniques": 99,
   "totalProcedureExamples": 811,
   "totalMitigations": 44
 } as const;
@@ -491,31 +491,31 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   },
   {
     "id": "AML.T0043.000",
-    "name": "White-Box Optimization",
+    "name": "Gradient-Based Optimization",
     "tacticName": "AI Attack Adaptation",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0043.001",
-    "name": "Black-Box Optimization",
+    "name": "Query-Based Optimization",
     "tacticName": "AI Attack Adaptation",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0043.002",
-    "name": "Black-Box Transfer",
+    "name": "Transfer-Based Crafting",
     "tacticName": "AI Attack Adaptation",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0043.003",
-    "name": "Manual Modification",
+    "name": "Heuristic-Based Modification",
     "tacticName": "AI Attack Adaptation",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0043.004",
-    "name": "Insert Backdoor Trigger",
+    "name": "Craft Backdoor-Trigger Inputs",
     "tacticName": "AI Attack Adaptation",
     "isSubtechnique": true
   },
@@ -604,12 +604,6 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
     "isSubtechnique": true
   },
   {
-    "id": "AML.T0051.002",
-    "name": "Triggered",
-    "tacticName": "Execution",
-    "isSubtechnique": true
-  },
-  {
     "id": "AML.T0052",
     "name": "Phishing",
     "tacticName": "Initial Access",
@@ -636,8 +630,20 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0054",
     "name": "LLM Jailbreak",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Defense Impairment",
     "isSubtechnique": false
+  },
+  {
+    "id": "AML.T0054.000",
+    "name": "Prompting",
+    "tacticName": "Defense Impairment",
+    "isSubtechnique": true
+  },
+  {
+    "id": "AML.T0054.001",
+    "name": "Model Modification",
+    "tacticName": "Defense Impairment",
+    "isSubtechnique": true
   },
   {
     "id": "AML.T0055",
@@ -696,37 +702,37 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0067",
     "name": "LLM Response Components Manipulation",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
     "id": "AML.T0067.000",
     "name": "Source Attribution",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0067.001",
     "name": "Links",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0067.002",
-    "name": "Action Summaries",
-    "tacticName": "Defense Evasion",
+    "name": "Action Reporting",
+    "tacticName": "Stealth",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0067.003",
     "name": "Recommended Actions",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": true
   },
   {
     "id": "AML.T0068",
     "name": "LLM Prompt Obfuscation",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -762,7 +768,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0071",
     "name": "False RAG Entry Injection",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -774,13 +780,13 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0073",
     "name": "Impersonation",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
     "id": "AML.T0074",
     "name": "Masquerading",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -792,7 +798,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0076",
     "name": "Corrupt AI Model Files to Impair Scanning",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Defense Impairment",
     "isSubtechnique": false
   },
   {
@@ -960,7 +966,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0092",
     "name": "Manipulate User LLM Chat History",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -972,7 +978,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0094",
     "name": "Delay Execution of LLM Instructions",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Defense Impairment",
     "isSubtechnique": false
   },
   {
@@ -996,7 +1002,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0097",
     "name": "Virtualization/Sandbox Evasion",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1049,8 +1055,8 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   },
   {
     "id": "AML.T0107",
-    "name": "Exploitation for Defense Evasion",
-    "tacticName": "Defense Evasion",
+    "name": "Exploitation for Stealth",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1062,7 +1068,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0109",
     "name": "AI Supply Chain Rug Pull",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1092,7 +1098,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0111",
     "name": "AI Supply Chain Reputation Inflation",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1206,7 +1212,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0123",
     "name": "Obfuscated Files or Information",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1242,7 +1248,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0129",
     "name": "Triggers in Multimodal Inputs",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1272,7 +1278,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0134",
     "name": "AI Targeted Cloaking",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1320,7 +1326,7 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0138",
     "name": "Indicator Removal",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1332,13 +1338,13 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
   {
     "id": "AML.T0140",
     "name": "Centralized AI Service Request Routing",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
     "id": "AML.T0141",
     "name": "AI Service Request Metadata Sanitization",
-    "tacticName": "Defense Evasion",
+    "tacticName": "Stealth",
     "isSubtechnique": false
   },
   {
@@ -1429,6 +1435,30 @@ export const MITRE_ATLAS_TECHNIQUE_INDEX: MitreAtlasIndexEntry[] = [
     "id": "AML.T0153",
     "name": "Collect Data from Accelerator Memory",
     "tacticName": "Collection",
+    "isSubtechnique": false
+  },
+  {
+    "id": "AML.T0154",
+    "name": "Tamper with AI Agent Monitoring",
+    "tacticName": "Defense Impairment",
+    "isSubtechnique": false
+  },
+  {
+    "id": "AML.T0155",
+    "name": "Exploitation for Defense Impairment",
+    "tacticName": "Defense Impairment",
+    "isSubtechnique": false
+  },
+  {
+    "id": "AML.T0156",
+    "name": "AI-Driven UI Automation",
+    "tacticName": "AI Attack Adaptation",
+    "isSubtechnique": false
+  },
+  {
+    "id": "AML.T0157",
+    "name": "AI Agent Activation",
+    "tacticName": "Execution",
     "isSubtechnique": false
   }
 ];

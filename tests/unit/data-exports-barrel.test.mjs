@@ -207,7 +207,8 @@ test('Barrel - data.ts re-exports GenAI Red Teaming Manual constructs', () => {
 
   assert.ok(hasManualReExport, 'data.ts must re-export GenAI Red Teaming Manual data from data_red_teaming_manual.ts');
   assert.ok(manualSource.includes('RED_TEAMING_MANUAL_META'), 'data_red_teaming_manual.ts must export RED_TEAMING_MANUAL_META');
-  assert.ok(manualSource.includes('RED_TEAMING_MANUAL_PHASES'), 'data_red_teaming_manual.ts must export RED_TEAMING_MANUAL_PHASES');
+  assert.ok(manualSource.includes('RED_TEAMING_CHAPTERS'), 'data_red_teaming_manual.ts must export RED_TEAMING_CHAPTERS');
+  assert.ok(content.includes("export * from './data_red_teaming_manual_text'"), 'data.ts must re-export the text of the manual');
 });
 
 test('Barrel - data.ts re-exports Securing Agentic Applications V2 constructs', () => {
@@ -257,12 +258,12 @@ test('Barrel - All component imports from data.ts reference valid exported symbo
   );
 
   // GlobalSearchModal imports multiple framework datasets from data barrel
-  const searchModalPath = 'components/GlobalSearchModal.tsx';
+  const searchModalPath = 'utils/searchIndex.ts';
   const searchContent = readFile(searchModalPath);
   const importBlock = searchContent.match(/import\s*\{[^}]+\}\s*from\s*['"][./]*data['"]/s);
   assert.ok(
     importBlock || searchContent.includes("from '../data'") || searchContent.includes('from "./data"'),
-    'GlobalSearchModal.tsx must import framework data from the data barrel'
+    'searchIndex.ts must import framework data from the data barrel'
   );
 });
 

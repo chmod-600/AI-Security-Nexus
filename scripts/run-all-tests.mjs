@@ -7,7 +7,8 @@
  * 1. Unit & Schema Tests (tests/unit/*.test.mjs)
  * 2. Functional & Logic Tests (tests/functional/*.test.mjs)
  * 3. Security & Hardening Tests (tests/security/*.test.mjs)
- * 4. Build & GitHub Pages Compatibility Tests (tests/build/*.test.mjs)
+ * 4. Build, Published Pages & Hosting Tests (tests/build/*.test.mjs)
+ * The checks in a real browser are separate: npm run test:browser
  */
 
 import { spawn } from 'node:child_process';
@@ -22,7 +23,7 @@ const testSuites = [
   { name: 'Unit & Schema Tests', pattern: 'tests/unit/*.test.mjs' },
   { name: 'Functional & Routing Tests', pattern: 'tests/functional/*.test.mjs' },
   { name: 'Security & CSP Tests', pattern: 'tests/security/*.test.mjs' },
-  { name: 'Build & GitHub Pages Tests', pattern: 'tests/build/*.test.mjs' },
+  { name: 'Build, Published Pages & Hosting Tests', pattern: 'tests/build/*.test.mjs' },
 ];
 
 console.log('============================================================');

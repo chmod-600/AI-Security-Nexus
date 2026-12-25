@@ -35,7 +35,7 @@ test('ATLAS index - covers exactly the techniques of the full catalog', () => {
 });
 
 test('ATLAS catalog - tactics are re-hydrated from IDs with shared technique objects', () => {
-  assert.equal(full.MITRE_ATLAS_TACTICS.length, 16);
+  assert.equal(full.MITRE_ATLAS_TACTICS.length, 17);
   const byId = new Map(full.MITRE_ATLAS_TECHNIQUES.map((t) => [t.id, t]));
   let linked = 0;
   for (const tactic of full.MITRE_ATLAS_TACTICS) {
@@ -60,7 +60,7 @@ test('ATLAS catalog - every ATLAS ref used by the catalogs resolves to a current
 });
 
 test('Loading contract - first-paint views use the light index; the full dataset is lazy', () => {
-  for (const f of ['src/components/Dashboard.tsx', 'src/components/TestList.tsx', 'src/App.tsx']) {
+  for (const f of ['src/components/HomeView.tsx', 'src/components/TopicView.tsx', 'src/data/frameworks.ts', 'src/components/TestList.tsx', 'src/App.tsx']) {
     const src = read(f);
     assert.ok(!/from ['"]\.\.?\/(?:data\/)?data_mitre_atlas['"]/.test(src), `${f} must not statically import the full ATLAS dataset`);
     assert.ok(!/\bMITRE_ATLAS_(TECHNIQUES|TACTICS)\b/.test(src), `${f} must not use the heavy ATLAS arrays`);
@@ -82,7 +82,7 @@ test('ATLAS sync - workflow commits both generated files and generator emits the
   assert.ok(gen.includes('generateIndexFile') && gen.includes('OUTPUT_INDEX_FILE'));
 });
 
-test('CSP - inline analytics loader is allowed by SHA-256 hash, never by unsafe-inline in production', async () => {
+test('CSP - inline scripts are allowed by SHA-256 hash, never by unsafe-inline in production', async () => {
   const vite = read('vite.config.ts');
   assert.ok(vite.includes('inlineScriptHashes') && vite.includes("createHash('sha256')"));
   const prod = vite.slice(vite.indexOf('const scriptSrc'), vite.indexOf('const connectSrc'));
@@ -92,6 +92,7 @@ test('CSP - inline analytics loader is allowed by SHA-256 hash, never by unsafe-
   // Same regex/hash as the plugin, applied to the real index.html
   const html = read('index.html');
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).filter((b) => b.trim());
-  assert.equal(scripts.length, 1, 'index.html must contain exactly the analytics loader as inline script');
-  assert.ok(scripts[0].includes('loadAnalytics'));
+  assert.equal(scripts.length, 2, 'index.html must contain exactly the theme and analytics inline scripts');
+  assert.ok(scripts[0].includes('nexus-theme'));
+  assert.ok(scripts[1].includes('loadAnalytics'));
 });

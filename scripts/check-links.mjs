@@ -27,10 +27,19 @@ const DATA_FILES = [
   'src/data/data_saif.ts',
   'src/data/data_mcp.ts',
   'src/data/data_secure_mcp_guide.ts',
+  'src/data/data_secure_mcp_additions.ts',
   'src/data/data_genai_data_security.ts',
+  'src/data/data_genai_data_security_text.ts',
+  'src/data/data_start.ts',
+  'src/data/data_best_practices.ts',
+  'src/data/data_best_practices_part1.ts',
+  'src/data/data_best_practices_part2.ts',
+  'src/data/data_best_practices_part3.ts',
+  'src/data/data_best_practices_part4.ts',
   'src/data/data_securing_agentic_apps.ts',
   'src/data/data_agentic_applications.ts',
   'src/data/data_red_teaming_manual.ts',
+  'src/data/data_red_teaming_manual_text.ts',
   'src/data/tools_catalog.ts',
   'src/data/tool_details_catalog.ts',
   'src/data/incidents_catalog.ts',
@@ -38,7 +47,7 @@ const DATA_FILES = [
 ];
 
 // Hosts that answer scripted clients with 403/404 even for live pages (verified in a real browser).
-const BOT_PROTECTED_HOSTS = ['ftc.gov', 'sec.gov', 'splunk.com', 'akamai.com', 'layerxsecurity.com', 'helpnetsecurity.com', 'commerce.senate.gov'];
+const BOT_PROTECTED_HOSTS = ['ftc.gov', 'sec.gov', 'splunk.com', 'akamai.com', 'layerxsecurity.com', 'helpnetsecurity.com', 'commerce.senate.gov', 'atlas.mitre.org'];
 // Statuses that mean "reachable but refusing automated clients" – reported as warnings, not failures.
 const BOT_BLOCK_STATUSES = new Set([401, 403, 405, 429]);
 
@@ -114,7 +123,8 @@ async function main() {
     const filePath = path.join(rootDir, relPath);
     if (!fs.existsSync(filePath)) continue;
     const content = fs.readFileSync(filePath, 'utf8');
-    const matches = [...content.matchAll(/url:\s*["'](https?:\/\/[^"']+)["']/g)];
+    // `url` fields, and links written inside the text as [name](address).
+    const matches = [...content.matchAll(/"?url"?:\s*["'](https?:\/\/[^"']+)["']/g), ...content.matchAll(/\]\((https?:\/\/[^)\s]+)\)/g)];
     for (const m of matches) {
       const url = m[1].trim();
       if (!urlToFilesMap.has(url)) {

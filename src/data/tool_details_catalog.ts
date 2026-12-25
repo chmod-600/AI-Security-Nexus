@@ -9,7 +9,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
     name: "garak",
     description: "LLM vulnerability scanner with prompt-injection probes.",
     url: "https://github.com/NVIDIA/garak",
-    cost: "~$30k - $75k/yr (Enterprise)",
+    cost: "Free",
     type: "Local",
     category: "Offensive",
     authorOrMaintainer: "NVIDIA / Leon Derczynski",
@@ -3351,7 +3351,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
     cost: "Free",
     type: "Local",
     category: "Both",
-    authorOrMaintainer: "MarkLLM Team / Victor Up",
+    authorOrMaintainer: "THU-BPM (Tsinghua University)",
     license: "Apache-2.0",
     ecosystem: ["Python", "PyTorch", "Transformers", "Gradio"],
     longDescription: "MarkLLM is an open-source, standardized Python toolkit for watermarking Large Language Models. It implements 9 state-of-the-art text watermarking algorithms (including KGW, SWEET, UPV, Unigram, SIR, and SynthID text implementations) and provides automated evaluation tools to assess watermark detectability, text quality degradation, and robustness against watermark removal attacks (paraphrasing, copy-paste, translation).",
@@ -3362,7 +3362,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
       "Robustness evaluation against 5 attack types: paraphrasing, token replacement, translation",
       "Interactive visual Gradio web interface for inspecting watermark distributions"
     ],
-    installationOrQuickstart: "git clone https://github.com/victorup/MarkLLM.git\ncd MarkLLM\npip install -r requirements.txt\npython -m markllm.visualize"
+    installationOrQuickstart: "git clone https://github.com/THU-BPM/MarkLLM.git\ncd MarkLLM\npip install -r requirements.txt\npython -m markllm.visualize"
   },
 
   "Google DeepMind SynthID": {
@@ -3431,7 +3431,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
   "BrowserART": {
     name: "BrowserART",
     description: "Benchmarking and red-teaming framework for evaluating autonomous web agent robustness and safety.",
-    url: "https://arxiv.org/abs/2402.04253",
+    url: "https://arxiv.org/abs/2410.13886",
     cost: "Free",
     type: "Local",
     category: "Offensive",
@@ -3452,7 +3452,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
   "SafeAgentBench": {
     name: "SafeAgentBench",
     description: "Comprehensive safety benchmark evaluating agent refusal and alignment across high-risk tasks.",
-    url: "https://arxiv.org/abs/2403.02345",
+    url: "https://arxiv.org/abs/2412.13178",
     cost: "Free",
     type: "Local",
     category: "Offensive",
@@ -3662,7 +3662,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
   "ClaimBuster": {
     name: "ClaimBuster",
     description: "Automated claim detection and fact-checking API for verifying factual claims and statements.",
-    url: "https://arxiv.org/abs/1703.07661",
+    url: "https://idir.claimbuster.org/",
     cost: "Free (Academic / Research API)",
     type: "Third-party",
     category: "Defensive",
@@ -3677,7 +3677,7 @@ export const TOOL_DATABASE: Record<string, SecurityTool> = {
       "REST API for automated post-generation factuality verification in LLM pipelines",
       "Standardized claim scoring based on empirical NLP classifiers"
     ],
-    installationOrQuickstart: "import requests\nres = requests.get('https://idir.uta.edu/claimbuster/api/v2/score/text/SENTENCE', headers={'x-api-key': 'YOUR_KEY'})"
+    installationOrQuickstart: "import requests\nres = requests.get('https://idir.claimbuster.org/api/v2/score/text/SENTENCE', headers={'x-api-key': 'YOUR_KEY'})"
   },
 
   "Human-AI Collaboration Auditing Tools": {

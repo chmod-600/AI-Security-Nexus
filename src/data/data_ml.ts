@@ -31,7 +31,7 @@ export const OWASP_ML_TOP_10_DATA: OwaspTop10Entry[] = [
         { title: "OWASP Machine Learning Security Top 10", url: "https://owasp.org/www-project-machine-learning-security-top-10/" }
       ],
       suggestedTools: [
-        { name: "ART (Adversarial Robustness Toolbox)", description: "The industry standard for generating and defending against evasion attacks.", url: "https://github.com/Trusted-AI/adversarial-robustness-toolbox", cost: "Free OSS / ~$25/mo (Cloud)", type: "Local" },
+        { name: "ART (Adversarial Robustness Toolbox)", description: "The industry standard for generating and defending against evasion attacks.", url: "https://github.com/Trusted-AI/adversarial-robustness-toolbox", cost: "Free", type: "Local" },
         { name: "Foolbox", description: "Python library to benchmark the robustness of ML models against adversarial attacks.", url: "https://github.com/bethgelab/foolbox", cost: "Free", type: "Local" }
       ]
     },

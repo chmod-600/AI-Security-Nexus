@@ -51,24 +51,24 @@ test('Unit - MITRE ATLAS Techniques Schema & Completeness', (t) => {
   t.diagnostic(`Verified ${uniqueTechIds.size} unique MITRE ATLAS techniques adhere to standard ID patterns`);
 });
 
-test('Unit - MITRE ATLAS Tactics 16-Column Referential Integrity', (t) => {
+test('Unit - MITRE ATLAS Tactics 17-Column Referential Integrity', (t) => {
   const content = readFile('data_mitre_atlas.ts');
 
   // Extract tactics
   const tacticMatches = [...content.matchAll(/"id":\s*"(AML\.TA\d{4})"/g)].map(m => m[1]);
   const uniqueTactics = [...new Set(tacticMatches)];
 
-  assert.equal(uniqueTactics.length, 16, 'Expected exactly 16 official MITRE ATLAS tactics');
+  assert.equal(uniqueTactics.length, 17, 'Expected exactly 17 official MITRE ATLAS tactics');
 
   const EXPECTED_TACTICS = [
     'AML.TA0000', // Model Access
-    'AML.TA0001', // ML Attack Staging
+    'AML.TA0001', // AI Attack Adaptation
     'AML.TA0002', // Reconnaissance
     'AML.TA0003', // Resource Development
     'AML.TA0004', // Initial Access
     'AML.TA0005', // Execution
     'AML.TA0006', // Persistence
-    'AML.TA0007', // Defense Evasion
+    'AML.TA0007', // Stealth
     'AML.TA0008', // Discovery
     'AML.TA0009', // Collection
     'AML.TA0010', // Exfiltration
@@ -76,7 +76,8 @@ test('Unit - MITRE ATLAS Tactics 16-Column Referential Integrity', (t) => {
     'AML.TA0012', // Privilege Escalation
     'AML.TA0013', // Credential Access
     'AML.TA0014', // Command and Control
-    'AML.TA0015'  // Lateral Movement
+    'AML.TA0015', // Lateral Movement
+    'AML.TA0016'  // Defense Impairment
   ];
 
   for (const expTactic of EXPECTED_TACTICS) {

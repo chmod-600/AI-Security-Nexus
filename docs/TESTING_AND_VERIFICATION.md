@@ -15,9 +15,10 @@ The project implements a zero-dependency, comprehensive test architecture built 
 | :--- | :--- | :--- | :--- |
 | **Master Suite** | `scripts/run-all-tests.mjs` | Runs all test suites in sequence with formatted metrics | `npm test` |
 | **Unit & Schema** | `tests/unit/*.test.mjs` | Strict schema assertions across all 8 frameworks and 60+ test items | `npm run test:unit` |
-| **Functional & Logic**| `tests/functional/*.test.mjs` | View routing transitions, active pillar filtering, and search logic | `npm run test:functional` |
+| **Functional & Logic**| `tests/functional/*.test.mjs` | Pages rendered for real: no text of the data may be missing, links, filters, search and reports must work | `npm run test:functional` |
 | **Security & CSP** | `tests/security/*.test.mjs` | CSP header compliance, raw payload rendering safety, and citation scheme validation | `npm run test:security` |
-| **Build & GitHub Pages** | `tests/build/*.test.mjs` | Static output validation, base path support (`/<repo>/`), and pure SPA checks | `npm run test:build` |
+| **Build & Hosting** | `tests/build/*.test.mjs` | The real pages of `dist/`: complete text, unique titles, no broken link, sitemap, structured data; Worker settings and redirect | `npm run test:build` |
+| **Browser** | `tests/browser/*.test.mjs` | Every built page opened in Chrome: no error, no sideways scroll; links, Back, old addresses, search. Not part of `npm test` | `npm run test:browser` |
 | **Data Integrity** | `scripts/validate-data-integrity.mjs` | Deep cross-reference analysis & orphan detector | `npm run test:data` |
 
 ### 1.2 Mandatory Testing Policy for New Implementations & Additions
@@ -29,7 +30,7 @@ The project implements a zero-dependency, comprehensive test architecture built 
 - **For New Security Test Cases**:
   Add/verify the test item structure and ID formatting in `tests/unit/data-schema.test.mjs` and `tests/unit/taxonomies-and-links.test.mjs`.
 - **For New UI Components & Views**:
-  Add a functional test in `tests/functional/view-routing-and-filtering.test.mjs` asserting navigation state transitions, rendering conditions, and interaction handlers.
+  Render the component with the data it shows and check the result, as in `tests/functional/catalogue-pages.test.mjs`. Do not search the source code for strings: such a test passes on a broken page and fails on a harmless rewrite.
 - **For External Tool or Citation Additions**:
   Verify the URL schema and protocol in `tests/security/external-resources-integrity.test.mjs`.
 
@@ -46,6 +47,7 @@ npm run test:unit
 npm run test:functional
 npm run test:security
 npm run test:build
+npm run test:browser
 npm run test:data
 ```
 
@@ -77,9 +79,9 @@ Before submitting PRs or finalizing agent tasks:
 - [ ] **Mobile Responsiveness**: Viewport resizing (< 768px) displays the hamburger drawer and navigation cleanly.
 - [ ] **Search & Filtering**: Search inputs in `TestList`, `OwaspTop10View`, and `GenAiDataSecurityView` filter items accurately.
 - [ ] **Code Copy Interaction**: Clicking "Copy" on payloads in `TestDetail` copies raw text to clipboard.
-- [ ] **Deep Linking**: Clicking a framework risk link in `Dashboard` or `ThreatModelling` opens the corresponding view with the entry expanded.
+- [ ] **Deep Linking**: Clicking a framework risk link in `TopicView` or `ThreatModelling` opens the page of that risk.
 - [ ] **Dark Mode Styling**: High contrast and visual coherence across all cards and modals.
-- [ ] **GitHub Pages Static Preview**: Run `npm run preview` on the built `dist/` bundle to confirm static asset resolution, subpath routing, and CSP compliance for GitHub Pages hosting.
+- [ ] **Pages in a browser**: `npm run build && npm run test:browser`.
 - [ ] **Process Cleanup**: Ensure all background debugging shells, test servers, and child processes spawned during testing have been properly terminated.
 
 ---

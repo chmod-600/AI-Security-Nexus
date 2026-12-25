@@ -44,9 +44,3 @@ test('Search ranking - tokenization is separator-insensitive and AND-based', () 
   assert.deepEqual(tokenizeQuery('snake_case'), [['snake_case', 'snake case']]);
   assert.equal(scoreItem(item('x'), ''), 0);
 });
-
-test('Search ranking - GlobalSearchModal uses the ranking module and keeps the precomputed searchText filter', () => {
-  const modal = fs.readFileSync(path.join(rootDir, 'src/components/GlobalSearchModal.tsx'), 'utf8');
-  assert.ok(modal.includes("from '../utils/searchRanking'") && modal.includes('rankSearchResults(') && modal.includes('tokenizeQuery('));
-  assert.ok(modal.includes('item.searchText.includes('));
-});

@@ -35,7 +35,7 @@ test('Unit - MITRE ATLAS Catalog Schema & Structure', () => {
   // Verify tactics count
   const tacticMatches = [...content.matchAll(/"?id"?:\s*["'](AML\.TA\d{4})["']/g)].map(m => m[1]);
   const uniqueTactics = new Set(tacticMatches);
-  assert.equal(uniqueTactics.size, 16, 'Expected exactly 16 official MITRE ATLAS tactics (AML.TA0000-AML.TA0015)');
+  assert.equal(uniqueTactics.size, 17, 'Expected exactly 17 official MITRE ATLAS tactics (AML.TA0000-AML.TA0016)');
 
   // Verify techniques count
   const techMatches = [...content.matchAll(/"?id"?:\s*["'](AML\.T\d{4}(?:\.\d{3})?)["']/g)].map(m => m[1]);

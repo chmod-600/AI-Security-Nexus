@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { createHash } from 'node:crypto'
+import { BASE } from './src/site'
 
 /** SHA-256 CSP source expressions for every inline <script> (no src) in the HTML. */
 const inlineScriptHashes = (html: string): string[] =>
@@ -11,12 +12,6 @@ const inlineScriptHashes = (html: string): string[] =>
 
 // https://vitejs.dev/config/
 export default defineConfig(({ command }) => {
-  const repo = process.env.GITHUB_REPOSITORY?.split('/')[1]
-  const base =
-    command === 'build'
-      ? process.env.BASE_PATH || (repo ? `/${repo}/` : '/')
-      : '/'
-
   return {
     plugins: [
       react(),
@@ -70,7 +65,8 @@ export default defineConfig(({ command }) => {
         },
       },
     ],
-    base,
+    // The site lives in a folder of the domain, in development too
+    base: BASE,
     server: {
       host: '127.0.0.1',
       headers: {
@@ -99,6 +95,8 @@ export default defineConfig(({ command }) => {
       outDir: 'dist',
       assetsDir: 'assets',
       emptyOutDir: true,
+      // Read and removed by scripts/prerender.mjs
+      manifest: true,
       chunkSizeWarningLimit: 1200,
       rollupOptions: {
         // src/data/* modules are pure data literals. Declaring them side-effect free lets Rollup drop a
@@ -126,7 +124,13 @@ export default defineConfig(({ command }) => {
             if (id.includes('data_mitre_atlas') && !id.includes('data_mitre_atlas_index')) {
               return 'mitre-atlas-data';
             }
-            if (id.includes('data_saif') || id.includes('data_genai_data_security') || id.includes('data_secure_mcp_guide') || id.includes('data_ml') || id.includes('data_mcp') || id.includes('data_securing_agentic_apps')) {
+            if (id.includes('data_best_practices')) {
+              return 'best-practices-data';
+            }
+            if (id.includes('/data/data_start')) {
+              return 'start-data';
+            }
+            if (id.includes('data_saif') || id.includes('data_genai_data_security') || id.includes('data_secure_mcp_') || id.includes('data_ml') || id.includes('data_mcp') || id.includes('data_securing_agentic_apps')) {
               return 'frameworks-data';
             }
           },

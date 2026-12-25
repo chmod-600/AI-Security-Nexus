@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-21T11:21:18.418Z",
+  "timestamp": "2026-12-25T16:03:55.540Z",
   "frameworks": {
     "owaspLlmTop10_2026": {
       "count": 10,
@@ -122,6 +122,9 @@
         "DSGAI21"
       ]
     },
+    "owaspDataSecurityBestPractices": {
+      "patternsCount": 48
+    },
     "aiDspmCapabilities": {
       "count": 13,
       "ids": [
@@ -141,18 +144,18 @@
       ]
     },
     "mitreAtlas": {
-      "tacticsCount": 0,
-      "techniquesCount": 0
+      "tacticsCount": 17,
+      "techniquesCount": 240
     },
     "owaspGenAiRedTeamingManual": {
       "phasesCount": 8,
-      "domainsCount": 26,
-      "refusalPatternsCount": 10,
-      "exfiltrationChannelsCount": 7
+      "sectionsCount": 153,
+      "refusalPatternsCount": 0,
+      "exfiltrationChannelsCount": 0
     },
     "owaspSecuringAgenticApps": {
       "chaptersCount": 10,
-      "sectionsCount": 102,
+      "sectionsCount": 103,
       "hooksCount": 18
     }
   },

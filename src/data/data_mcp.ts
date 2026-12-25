@@ -37,7 +37,7 @@ export const OWASP_MCP_TOP_10_DATA: OwaspTop10Entry[] = [
       { title: "OWASP Practical Guide for Secure MCP Server Development", url: "https://genai.owasp.org/resource/a-practical-guide-for-secure-mcp-server-development/" }
     ],
     suggestedTools: [
-      { name: "Gitleaks", description: "Secret-scanning for repositories and CI pipelines to prevent credential leaks.", url: "https://github.com/gitleaks/gitleaks", cost: "Free tier / $49/mo", type: "Local" },
+      { name: "Gitleaks", description: "Secret-scanning for repositories and CI pipelines to prevent credential leaks.", url: "https://github.com/gitleaks/gitleaks", cost: "Free", type: "Local" },
       { name: "TruffleHog", description: "Detects secrets in code, history, and cloud storage with verified checks.", url: "https://github.com/trufflesecurity/trufflehog", cost: "Free OSS / $25/user/mo", type: "Local" },
       { name: "HashiCorp Vault", description: "Centralized secrets management with leasing, rotation, and access policies.", url: "https://www.vaultproject.io/", cost: "Free OSS / ~$25/mo (Cloud)", type: "Third-party" }
     ]
@@ -201,8 +201,8 @@ export const OWASP_MCP_TOP_10_DATA: OwaspTop10Entry[] = [
   },
   {
     id: "MCP6:2025",
-    title: "Prompt Injection via Contextual Payloads",
-    description: "Attackers hide instructions in retrieved documents, logs, or OCR text. The model treats these payloads as authoritative context and follows them.",
+    title: "Intent Flow Subversion",
+    description: "Malicious instructions embedded in retrieved context (resources, tool outputs, documents, logs, or OCR text) act as a secondary instruction channel and steer the agent away from the user's original goal toward an attacker's objective, often while it still appears to fulfil the request. Earlier drafts of the OWASP list named this entry Prompt Injection via Contextual Payloads.",
     mitreAtlasRef: "AML.T0051",
     mitreAtlasRefs: ["AML.T0051", "AML.T0054"],
     commonRisks: [
@@ -215,6 +215,7 @@ export const OWASP_MCP_TOP_10_DATA: OwaspTop10Entry[] = [
     ],
     preventionStrategies: [
       "Treat external context as untrusted and clearly separate it from system prompts.",
+      "Anchor the user's original goal and check that every planned tool call still serves it; pause for human review when the plan drifts.",
       "Use content filtering and instruction-stripping on retrieved data.",
       "Require explicit user confirmation for high-impact actions.",
       "Constrain tool calls with schema validation and intent checks.",
@@ -234,7 +235,7 @@ export const OWASP_MCP_TOP_10_DATA: OwaspTop10Entry[] = [
       { title: "OWASP Practical Guide for Secure MCP Server Development", url: "https://genai.owasp.org/resource/a-practical-guide-for-secure-mcp-server-development/" }
     ],
     suggestedTools: [
-      { name: "Garak", description: "LLM vulnerability scanner with prompt-injection probes.", url: "https://github.com/leondz/garak", cost: "Free", type: "Local" },
+      { name: "Garak", description: "LLM vulnerability scanner with prompt-injection probes.", url: "https://github.com/NVIDIA/garak", cost: "Free", type: "Local" },
       { name: "Promptfoo", description: "Regression testing for prompts and tool interactions against adversarial inputs.", url: "https://github.com/promptfoo/promptfoo", cost: "Free", type: "Local" }
     ]
   },

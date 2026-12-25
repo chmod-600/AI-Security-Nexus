@@ -1,7 +1,7 @@
 # AI Security Nexus — System Project Map & Taxonomy Index
 
 > **Auto-Generated Reference Document**  
-> **Last Synchronized**: `2026-12-21T11:21:18.418Z`  
+> **Last Synchronized**: `2026-12-25T16:03:55.540Z`  
 > *Do not edit manually. Re-generate via `npm run docs:sync`.*
 
 ---
@@ -18,9 +18,10 @@
 | **Google SAIF Threat Model** | `SAIF-R01` - `SAIF-R15` | **15** | [`data_saif.ts`](../src/data/data_saif.ts) |
 | **OWASP GenAI Data Security (2026)** | `DSGAI01` - `DSGAI21` | **21** | [`data_genai_data_security.ts`](../src/data/data_genai_data_security.ts) |
 | **AI-DSPM Posture Capabilities** | `ai-dspm-01` - `ai-dspm-13` | **13** | [`data_genai_data_security.ts`](../src/data/data_genai_data_security.ts) |
-| **OWASP GenAI Red Teaming Manual (2026)** | `Phase 1` - `Phase 8` / `DOM-01` - `DOM-26` | **8 Phases (26 Domains)** | [`data_red_teaming_manual.ts`](../src/data/data_red_teaming_manual.ts) |
-| **OWASP Securing Agentic Applications V2 (2026)** | `SAA-1.1` - `SAA-9.7` / `KC1` - `KC6` | **102 Sections (18 Hooks)** | [`data_securing_agentic_apps.ts`](../src/data/data_securing_agentic_apps.ts) |
-| **MITRE ATLAS™ Matrix** | `AML.TA0000` - `AML.TA0015` / `AML.T*` | **170** | [`data_mitre_atlas.ts`](../src/data/data_mitre_atlas.ts) |
+| **OWASP GenAI Data Security Best Practices v2, parts 1-4 (2026)** | `BP-1.1` - `BP-9.8` / `BP-4.P1` - `BP-9.P9` | **48 Patterns** | [`data_best_practices.ts`](../src/data/data_best_practices.ts) and its four `_part` files |
+| **OWASP GenAI Red Teaming Manual (2026)** | `Phase 1` - `Phase 8` / `RTM-1.1` - `RTM-8.2` | **8 Phases (153 Sections)** | [`data_red_teaming_manual_text.ts`](../src/data/data_red_teaming_manual_text.ts) |
+| **OWASP Securing Agentic Applications V2 (2026)** | `SAA-1.1` - `SAA-9.7` / `KC1` - `KC6` | **103 Sections (18 Hooks)** | [`data_securing_agentic_apps.ts`](../src/data/data_securing_agentic_apps.ts) |
+| **MITRE ATLAS™ Matrix** | `AML.TA0000` - `AML.TA0016` / `AML.T*` | **240** | [`data_mitre_atlas.ts`](../src/data/data_mitre_atlas.ts) |
 | **Security Test Cases (Total)** | `AITG-*`, `AGT-*` | **62** | [`data_tests.ts`](../src/data/data_tests.ts) & [`data_agentic.ts`](../src/data/data_agentic.ts) |
 | **Tooling Registry Entries** | Security Tools | **241** | [`tools_catalog.ts`](../src/data/tools_catalog.ts) |
 | **Real-World Incident Citations** | CVEs / Papers / Outages | **156** | [`incidents_catalog.ts`](../src/data/incidents_catalog.ts) |
@@ -35,23 +36,36 @@
 
 ## 🗺️ Component Hierarchy & View Routing
 
-`src/App.tsx` acts as the central state router coordinating 16 primary views:
+`src/App.tsx` acts as the central state router coordinating 18 primary views:
 
 ```mermaid
 graph TD
     App[src/App.tsx (State: currentView, activePillar, selectedTest)]
-    App --> Sidebar[src/components/Sidebar.tsx]
-    App --> Dashboard[src/components/Dashboard.tsx]
+    App --> SiteHeader[src/components/SiteHeader.tsx]
+    App --> HomeView[src/components/HomeView.tsx]
+    App --> SectionIndexView[src/components/SectionIndexView.tsx]
+    App --> StartView[src/components/StartView.tsx]
+    App --> TopicView[src/components/TopicView.tsx]
     App --> ThreatModelling[src/components/ThreatModelling.tsx]
     App --> OwaspTop10View[src/components/OwaspTop10View.tsx]
     App --> AgenticTop10View[src/components/AgenticTop10View.tsx]
     App --> SecureMcpGuideView[src/components/SecureMcpGuideView.tsx]
     App --> GenAiDataSecurityView[src/components/GenAiDataSecurityView.tsx]
+    App --> DataSecurityPracticesView[src/components/DataSecurityPracticesView.tsx]
     App --> RedTeamingManualView[src/components/RedTeamingManualView.tsx]
     App --> SecuringAgenticAppsView[src/components/SecuringAgenticAppsView.tsx]
+    SecureMcpGuideView --> GuideReader[src/components/guide/GuideReader.tsx]
+    StartView --> GuideReader
+    GenAiDataSecurityView --> GuideReader
+    DataSecurityPracticesView --> GuideReader
+    RedTeamingManualView --> GuideReader
+    SecuringAgenticAppsView --> GuideReader
     App --> TestList[src/components/TestList.tsx]
     App --> TestDetail[src/components/TestDetail.tsx]
 
+    OwaspTop10View --> RiskPage[src/components/RiskPage.tsx]
+    OwaspTop10View --> SystemMap[src/components/figures/SystemMap.tsx]
+    RiskPage --> AttackPathFigure[src/components/figures/AttackPathFigure.tsx]
     OwaspTop10View -->|Renders| LLM[OWASP LLM Top 10]
     OwaspTop10View -->|Renders| ML[OWASP ML Top 10]
     OwaspTop10View -->|Renders| SAIF[Google SAIF Threats]
@@ -70,24 +84,44 @@ graph TD
   - [`data_agentic_applications.ts`](../src/data/data_agentic_applications.ts)
   - [`data_mcp.ts`](../src/data/data_mcp.ts)
   - [`data_secure_mcp_guide.ts`](../src/data/data_secure_mcp_guide.ts)
+  - [`data_secure_mcp_additions.ts`](../src/data/data_secure_mcp_additions.ts)
   - [`data_genai_data_security.ts`](../src/data/data_genai_data_security.ts)
+  - [`data_genai_data_security_text.ts`](../src/data/data_genai_data_security_text.ts)
+  - [`data_best_practices.ts`](../src/data/data_best_practices.ts)
+  - [`data_best_practices_part1.ts`](../src/data/data_best_practices_part1.ts)
+  - [`data_best_practices_part2.ts`](../src/data/data_best_practices_part2.ts)
+  - [`data_best_practices_part3.ts`](../src/data/data_best_practices_part3.ts)
+  - [`data_best_practices_part4.ts`](../src/data/data_best_practices_part4.ts)
   - [`data_red_teaming_manual.ts`](../src/data/data_red_teaming_manual.ts)
+  - [`data_red_teaming_manual_text.ts`](../src/data/data_red_teaming_manual_text.ts)
   - [`data_securing_agentic_apps.ts`](../src/data/data_securing_agentic_apps.ts)
   - [`data_ml.ts`](../src/data/data_ml.ts)
   - [`data_saif.ts`](../src/data/data_saif.ts)
+  - [`data_start.ts`](../src/data/data_start.ts)
+  - [`start_choices.ts`](../src/data/start_choices.ts)
+  - [`data_topics.ts`](../src/data/data_topics.ts)
   - [`data_tests.ts`](../src/data/data_tests.ts)
   - [`tools_catalog.ts`](../src/data/tools_catalog.ts)
   - [`incidents_catalog.ts`](../src/data/incidents_catalog.ts)
 - **UI Components**:
-  - [`components/Sidebar.tsx`](../src/components/Sidebar.tsx)
-  - [`components/Dashboard.tsx`](../src/components/Dashboard.tsx)
+  - [`navigation.ts`](../src/navigation.ts)
+  - [`components/SiteHeader.tsx`](../src/components/SiteHeader.tsx)
+  - [`components/HomeView.tsx`](../src/components/HomeView.tsx)
+  - [`components/StartView.tsx`](../src/components/StartView.tsx)
+  - [`components/SectionIndexView.tsx`](../src/components/SectionIndexView.tsx)
+  - [`components/TopicView.tsx`](../src/components/TopicView.tsx)
   - [`components/ThreatModelling.tsx`](../src/components/ThreatModelling.tsx)
   - [`components/OwaspTop10View.tsx`](../src/components/OwaspTop10View.tsx)
+  - [`components/RiskPage.tsx`](../src/components/RiskPage.tsx)
+  - [`components/Dialog.tsx`](../src/components/Dialog.tsx)
+  - [`data/data_attack_paths.ts`](../src/data/data_attack_paths.ts)
   - [`components/AgenticTop10View.tsx`](../src/components/AgenticTop10View.tsx)
   - [`components/SecureMcpGuideView.tsx`](../src/components/SecureMcpGuideView.tsx)
   - [`components/GenAiDataSecurityView.tsx`](../src/components/GenAiDataSecurityView.tsx)
+  - [`components/DataSecurityPracticesView.tsx`](../src/components/DataSecurityPracticesView.tsx)
   - [`components/RedTeamingManualView.tsx`](../src/components/RedTeamingManualView.tsx)
   - [`components/SecuringAgenticAppsView.tsx`](../src/components/SecuringAgenticAppsView.tsx)
+  - [`components/guide/GuideReader.tsx`](../src/components/guide/GuideReader.tsx)
   - [`components/TestList.tsx`](../src/components/TestList.tsx)
   - [`components/TestDetail.tsx`](../src/components/TestDetail.tsx)
 - **Build & Config**: [`vite.config.ts`](../vite.config.ts), [`tailwind.config.js`](../tailwind.config.js), [`tsconfig.json`](../tsconfig.json)
