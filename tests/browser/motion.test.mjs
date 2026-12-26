@@ -166,6 +166,8 @@ test('Motion - the phone menu only ever comes in from the right', async () => {
     return menu.scrollTop > 0 && menu.querySelector('button').getBoundingClientRect().top;
   });
   assert.ok(closeTop !== false && closeTop >= 0, 'The close button stays in reach while the menu scrolls');
+  // Until the font of the site arrives, another one is used and may be wider
+  await tab.$eval('.site-header a[href="/"] span', (title) => { title.style.letterSpacing = '3px'; });
   for (const width of [320, 390]) {
     await tab.setViewport({ width, height: 800 });
     const right = await tab.$eval('button[aria-label="Open navigation menu"]', (b) => b.getBoundingClientRect().right);

@@ -98,9 +98,9 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
     <>
       <header className="site-header fixed inset-x-0 top-0 z-30 border-b border-slate-800 bg-slate-900">
         <div className="mx-auto flex h-14 max-w-6xl items-center px-4 min-[360px]:gap-2 md:px-8">
-          <HashLink href="#/dashboard" className="mr-auto flex items-center gap-2.5 font-semibold text-ink md:mr-8">
+          <HashLink href="#/dashboard" className="mr-auto flex min-w-0 items-center gap-2.5 font-semibold text-ink md:mr-8">
             <Logo className="h-6 w-auto shrink-0" />
-            <span className="whitespace-nowrap max-[359px]:text-sm">AI Security Nexus</span>
+            <span className="truncate max-[359px]:text-sm">AI Security Nexus</span>
           </HashLink>
 
           <nav aria-label="Main" className="hidden h-full md:mr-auto md:flex">
