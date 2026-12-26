@@ -101,12 +101,14 @@ The **AI Security Nexus** is a state-of-the-art interactive graphical exploratio
 
 The build injects strict CSP and Referrer headers via [`vite.config.ts`](vite.config.ts):
 - `default-src 'self'`
-- `script-src 'self' https://stats.byreference.net`
-- `connect-src 'self' https://stats.byreference.net`
+- `script-src 'self' https://stats.byreference.net/js/`
+- `connect-src 'self' https://stats.byreference.net/api/`
 - `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`
 - `font-src 'self' https://fonts.gstatic.com`
 - `img-src 'self' data:`
 - `object-src 'none'`
+- `frame-src 'none'`
+- `worker-src 'none'`
 - `base-uri 'self'`
 - `form-action 'self'`
 - `upgrade-insecure-requests`
@@ -114,6 +116,7 @@ The build injects strict CSP and Referrer headers via [`vite.config.ts`](vite.co
 - `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()`
 
 **Agent Rules for Security**:
+- ❌ **NEVER** redirect a whole folder with `/folder/*`, and never give installed packages a token that can write (see the Deployment section of `docs/DEVELOPMENT_GUIDE.md`).
 - ❌ **NEVER** use inline `javascript:` URLs, `eval()`, `new Function()`, or string-based `setTimeout`/`setInterval`.
 - ❌ **NEVER** use `dangerouslySetInnerHTML`, `.innerHTML`, or `.outerHTML` for dynamic content or payloads.
 - ❌ **NEVER** insert external scripts from unapproved CDNs.

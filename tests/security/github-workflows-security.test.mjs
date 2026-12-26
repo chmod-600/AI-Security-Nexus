@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as yaml from 'js-yaml';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -89,4 +90,34 @@ test('Security - GitHub Actions Concurrency Race-Condition Guards', (t) => {
 
   assert.ok(deployWorkflow.includes('concurrency:'), 'deploy.yml must specify concurrency guard');
   assert.ok(deployWorkflow.includes('cancel-in-progress: true'), 'deploy.yml must cancel overlapping runs');
+});
+
+const workflows = () => fs.readdirSync(path.join(rootDir, '.github/workflows')).map((file) => [file, yaml.load(readFile(`.github/workflows/${file}`))]);
+
+test('Security - every action is pinned to an exact commit, and Dependabot keeps it current', () => {
+  for (const [file, { jobs }] of workflows()) {
+    for (const step of Object.values(jobs).flatMap((job) => job.steps)) {
+      if (step.uses) assert.match(step.uses, /^actions\/[a-z-]+@[0-9a-f]{40}$/, `${file}: ${step.uses}`);
+    }
+  }
+  const updates = yaml.load(readFile('.github/dependabot.yml')).updates.map((u) => u['package-ecosystem']);
+  assert.deepEqual(updates.sort(), ['github-actions', 'npm']);
+});
+
+test('Security - a job that can write to the repository never runs installed packages, and the others keep no credentials', () => {
+  let writers = 0;
+  for (const [file, workflow] of workflows()) {
+    assert.deepEqual(workflow.permissions, { contents: 'read' }, file);
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+      const commands = job.steps.map((s) => s.run ?? '').join('\n');
+      const checkout = job.steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+      if (job.permissions.contents === 'write') {
+        writers += 1;
+        assert.doesNotMatch(commands, /\b(npm|npx|node)\b/, `${file}, ${name}`);
+      } else {
+        assert.equal(checkout.with?.['persist-credentials'], false, `${file}, ${name}`);
+      }
+    }
+  }
+  assert.equal(writers, 2);
 });

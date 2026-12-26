@@ -20,20 +20,21 @@ export default defineConfig(({ command }) => {
         transformIndexHtml(html: string) {
           const isDev = command !== 'build';
           // Production: allow only our own inline analytics loader, pinned by hash (never 'unsafe-inline').
+          // scripts/prerender.mjs repeats this policy in the `_headers` file.
           const hashes = inlineScriptHashes(html).join(' ');
           const scriptSrc = isDev 
-            ? "'self' 'unsafe-inline' https://stats.byreference.net" 
-            : `'self' ${hashes ? hashes + ' ' : ''}https://stats.byreference.net`;
+            ? "'self' 'unsafe-inline' https://stats.byreference.net/js/" 
+            : `'self' ${hashes ? hashes + ' ' : ''}https://stats.byreference.net/js/`;
           const connectSrc = isDev
-            ? "'self' https://stats.byreference.net ws: wss:"
-            : "'self' https://stats.byreference.net";
+            ? "'self' https://stats.byreference.net/api/ ws: wss:"
+            : "'self' https://stats.byreference.net/api/";
 
           return [
             {
               tag: 'meta',
               attrs: {
                 'http-equiv': 'Content-Security-Policy',
-                content: `default-src 'self'; script-src ${scriptSrc}; connect-src ${connectSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests`,
+                content: `default-src 'self'; script-src ${scriptSrc}; connect-src ${connectSrc}; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests`,
               },
               injectTo: 'head-prepend',
             },

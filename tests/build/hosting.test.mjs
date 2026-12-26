@@ -58,12 +58,33 @@ test('Hosting - the Worker answers for its subdomain and the folder it left, not
 });
 
 test('Hosting - the folder used before redirects for good, and robots.txt names the sitemap', () => {
-  assert.deepEqual(readFile('dist/_redirects').trim().split('\n'), [
-    '/ai-security-nexus https://ai-security-nexus.thatsabyte.com/ 301',
-    '/ai-security-nexus/* https://ai-security-nexus.thatsabyte.com/:splat 301',
-  ]);
+  const site = 'https://ai-security-nexus.thatsabyte.com/';
+  const rules = readFile('dist/_redirects').trim().split('\n').map((line) => line.split(' '));
+  const to = new Map(rules.map(([from, target, status]) => [from, `${target} ${status}`]));
+  assert.equal(to.get('/ai-security-nexus'), `${site} 301`);
+  const folders = fs.readdirSync(path.join(rootDir, 'dist'), { withFileTypes: true }).filter((f) => f.isDirectory() && f.name !== 'assets').map((f) => f.name);
+  assert.ok(folders.length > 15);
+  for (const f of folders) assert.equal(to.get(`/ai-security-nexus/${f}/*`), `${site}${f}/:splat 301`, f);
+  // `/ai-security-nexus//another-site.com` must never leave the site: what the visitor writes comes after a folder of ours
+  for (const [from, target] of rules) {
+    assert.ok(target.startsWith(site), target);
+    if (/[*:]/.test(from + target.slice(site.length))) assert.match(`${from} ${target}`, /^\/ai-security-nexus\/([a-z0-9-]+)\/\* https:\/\/ai-security-nexus\.thatsabyte\.com\/\1\/:splat$/);
+  }
+  assert.ok(rules.filter(([from]) => from.includes('*')).length <= 100, 'Cloudflare reads at most 100 such rules');
   const robots = readFile('dist/robots.txt');
   assert.ok(robots.includes('Sitemap: https://ai-security-nexus.thatsabyte.com/sitemap.xml') && !/Disallow: \S/.test(robots));
+});
+
+test('Hosting - the server sends the same security policy as the pages, plus who may frame them', () => {
+  const inPage = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(readFile('dist/index.html'))[1].replace(/&#39;/g, "'");
+  const sent = readFile('dist/_headers').split('\n').filter((l) => l.includes('Content-Security-Policy: '));
+  assert.equal(sent.length, 1);
+  assert.ok(sent[0].length < 2000, 'Cloudflare ignores longer lines');
+  assert.equal(sent[0].trim(), `Content-Security-Policy: ${inPage}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com`);
+  assert.ok(readFile('dist/_headers').includes('Cross-Origin-Opener-Policy: same-origin'));
+  const scripts = /script-src ([^;]*)/.exec(inPage)[1].split(' ').filter((s) => !s.startsWith("'sha256-"));
+  assert.deepEqual(scripts, ["'self'", 'https://stats.byreference.net/js/'], 'No other place may give scripts to the site');
+  for (const rule of ["frame-src 'none'", "worker-src 'none'", "object-src 'none'", "base-uri 'self'"]) assert.ok(inPage.includes(rule), rule);
 });
 
 test('Hosting - the old GitHub address sends every visitor and every old link to the new one', () => {

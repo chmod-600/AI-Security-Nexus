@@ -67,7 +67,7 @@ test('Mobile Responsiveness - IncidentDetailModal Layout & Touch Scrolling', (t)
 
 test('Mobile Responsiveness - Menu drawer and overlay', () => {
   const header = readFile('components/SiteHeader.tsx');
-  assert.ok(header.includes('fixed inset-0 z-40 overflow-hidden md:hidden'), 'The drawer must exist only below md');
+  assert.ok(header.includes('fixed inset-0 z-40 overflow-clip md:hidden'), 'The drawer must exist only below md');
   assert.ok(header.includes('absolute inset-0 bg-black/50') && header.includes('onClick={onClose}'), 'Tapping outside must close the drawer');
   assert.ok(header.includes('mobile-menu-button') && readFile('index.css').includes('min-height: 2.75rem'), 'Menu buttons must be 44px targets');
   assert.ok(readFile('App.tsx').includes("e.key === 'Escape'") || readFile('App.tsx').includes("event.key === 'Escape'"), 'Escape must close the drawer');

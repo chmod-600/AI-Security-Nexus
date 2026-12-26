@@ -3,7 +3,7 @@ import { MitreAtlasReference } from '../types';
 import { hrefForId } from '../navigation';
 import { Block, Inline, parseAtlasText } from '../utils/atlasText';
 import HashLink from './HashLink';
-import { DataTable, ExtLink } from './guide/parts';
+import { DataTable, ExtLink, isWebAddress } from './guide/parts';
 
 const Run: React.FC<{ content: Inline[]; references: MitreAtlasReference[] }> = ({ content, references }) => (
   <>
@@ -16,7 +16,7 @@ const Run: React.FC<{ content: Inline[]; references: MitreAtlasReference[] }> = 
         case 'note': {
           const at = references.findIndex((r) => r.externalId === x.key);
           const ref = references[at];
-          return ref?.url ? <sup key={i}><a href={ref.url} target="_blank" rel="noopener noreferrer" aria-label={`Reference ${at + 1}: ${ref.sourceName}`} className="px-0.5 text-cyan-400 hover:underline">{at + 1}</a></sup> : null;
+          return ref?.url && isWebAddress(ref.url) ? <sup key={i}><a href={ref.url} target="_blank" rel="noopener noreferrer" aria-label={`Reference ${at + 1}: ${ref.sourceName}`} className="px-0.5 text-cyan-400 hover:underline">{at + 1}</a></sup> : null;
         }
         default: return <React.Fragment key={i}>{x.text}</React.Fragment>;
       }

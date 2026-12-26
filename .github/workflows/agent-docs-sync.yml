@@ -16,6 +16,8 @@ on:
     - cron: '0 3 * * 1'
   workflow_dispatch:
 
+# Installed packages and tests only ever run with read access. What they produce is saved by a second job
+# that installs nothing.
 permissions:
   contents: read
 
@@ -27,15 +29,18 @@ jobs:
   validate-and-sync:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      changes_detected: ${{ steps.git-check.outputs.changes_detected }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: 'npm'
@@ -71,11 +76,32 @@ jobs:
             echo "changes_detected=false" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Hand the updated docs to the next job
+        if: steps.git-check.outputs.changes_detected == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: docs
+          path: docs/
+          if-no-files-found: error
+          retention-days: 1
+
+  save:
+    needs: validate-and-sync
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && needs.validate-and-sync.outputs.changes_detected == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Take the updated docs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs
+          path: docs/
       - name: Commit and Push Updated Agent Docs (Schedule / Manual Only)
-        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && steps.git-check.outputs.changes_detected == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/
-          git commit -m "chore(docs): auto-sync agent project map and taxonomy stats [skip ci]"
-          git push
+          git diff --staged --quiet || (git commit -m "chore(docs): auto-sync agent project map and taxonomy stats [skip ci]" && git push)

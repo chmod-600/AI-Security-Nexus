@@ -97,10 +97,19 @@ Allow: /
 Sitemap: ${site.SITE_URL}sitemap.xml
 `);
 
-// The site was in this folder of thatsabyte.com for a few hours; the Worker still answers there
-write('_redirects', `/ai-security-nexus ${site.SITE_URL} 301
-/ai-security-nexus/* ${site.SITE_URL}:splat 301
-`);
+// The site was in this folder of thatsabyte.com for a few hours; the Worker still answers there.
+// One rule for each folder, never `/ai-security-nexus/*`: there the rest of the address could be
+// `/another-site.com`, and Cloudflare would send the visitor to that site.
+const folders = fs.readdirSync(dist, { withFileTypes: true }).filter((f) => f.isDirectory() && f.name !== 'assets' && !f.name.startsWith('.')).map((f) => f.name).sort();
+write('_redirects', `${[
+  `/ai-security-nexus ${site.SITE_URL} 301`,
+  `/ai-security-nexus/ ${site.SITE_URL} 301`,
+  ...folders.flatMap((f) => [`/ai-security-nexus/${f} ${site.SITE_URL}${f}/ 301`, `/ai-security-nexus/${f}/* ${site.SITE_URL}${f}/:splat 301`]),
+].join('\n')}\n`);
+
+// The policy written in the pages by vite.config.ts, sent by the server too: it then counts from the first byte and for every file
+const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(template)?.[1].replace(/&#39;/g, "'");
+if (!policy?.includes("script-src 'self' 'sha256-") || /[&\n]/.test(policy)) throw new Error('The security policy of the pages was not found');
 
 // Only the author's own site may show this one in a frame (its projects window). X-Frame-Options cannot
 // name a site, so `frame-ancestors` does the job alone: never add the other header back, or widen this list.
@@ -108,7 +117,8 @@ write('_headers', `${site.BASE}*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: ${policy}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com
 
 ${site.BASE}assets/*
   Cache-Control: public, max-age=31536000, immutable

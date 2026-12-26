@@ -18,44 +18,49 @@ const DOMAIN_OPTIONS: { id: GlobalDomain; label: string }[] = [
   { id: 'ML', label: 'Machine learning' },
 ];
 
-/** The menu of phones. It slides in from the side, its groups follow, and it slides out when it closes. */
+/** The menu of phones, as wide as the screen. It slides in from the side, its groups follow, and it slides out when it closes. */
 const Drawer: React.FC<{ currentView: AppView; activePillar: ActivePillarKey; onClose: () => void }> = ({ currentView, activePillar, onClose }) => {
   const ref = useRef<HTMLDivElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   useLeave(ref, 'drawer');
+  // The button is still off the screen here: a plain focus makes Safari scroll the whole menu to the left to show it
+  useEffect(() => { close.current?.focus({ preventScroll: true }); }, []);
   return (
-    <div ref={ref} className="fixed inset-0 z-40 overflow-hidden md:hidden">
+    <div ref={ref} className="fixed inset-0 z-40 overflow-clip md:hidden">
       <div data-shade="" className="animate-modal-backdrop absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
       <nav
         id="primary-navigation"
         aria-label="All pages"
-        className="site-drawer animate-drawer absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto border-l border-slate-800 bg-slate-900"
+        className="site-drawer animate-drawer absolute inset-0 overflow-y-auto overscroll-contain bg-slate-900"
       >
-        <div className="flex h-14 items-center justify-between border-b border-slate-800 pl-5 pr-2">
+        <div className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-800 bg-slate-900 px-4">
           <span className="font-medium text-ink">Menu</span>
-          <button type="button" onClick={onClose} aria-label="Close navigation menu" className="mobile-menu-button text-slate-400" autoFocus>
+          <button ref={close} type="button" onClick={onClose} aria-label="Close navigation menu" className="mobile-menu-button text-slate-400">
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <ul className="p-3">
+        <ul className="px-2 py-1">
           {NAV_SECTIONS.map((section, i) => (
             <li key={section.id} style={{ animationDelay: `${60 + i * 45}ms` }} className="animate-drawer-item border-b border-slate-800 py-2 last:border-0">
               <HashLink href={section.href} onClick={onClose} className="block px-2 py-2 font-medium text-ink">
                 {section.label}
               </HashLink>
-              {section.pages.map((page) => {
-                const active = isActivePage(page, currentView, activePillar);
-                return (
-                  <HashLink
-                    key={page.href}
-                    href={page.href}
-                    onClick={onClose}
-                    aria-current={active ? 'page' : undefined}
-                    className={`block rounded px-2 py-2 text-sm ${active ? 'bg-cyan-950 text-cyan-400' : 'text-slate-400'}`}
-                  >
-                    {page.label}
-                  </HashLink>
-                );
-              })}
+              <div className="grid grid-cols-2 gap-x-2">
+                {section.pages.map((page) => {
+                  const active = isActivePage(page, currentView, activePillar);
+                  return (
+                    <HashLink
+                      key={page.href}
+                      href={page.href}
+                      onClick={onClose}
+                      aria-current={active ? 'page' : undefined}
+                      className={`flex min-h-11 items-center rounded px-2 py-1.5 text-sm ${active ? 'bg-cyan-950 text-cyan-400' : 'text-slate-400'}`}
+                    >
+                      {page.label}
+                    </HashLink>
+                  );
+                })}
+              </div>
             </li>
           ))}
         </ul>
@@ -92,10 +97,10 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
   return (
     <>
       <header className="site-header fixed inset-x-0 top-0 z-30 border-b border-slate-800 bg-slate-900">
-        <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 md:px-8">
+        <div className="mx-auto flex h-14 max-w-6xl items-center px-4 min-[360px]:gap-2 md:px-8">
           <HashLink href="#/dashboard" className="mr-auto flex items-center gap-2.5 font-semibold text-ink md:mr-8">
             <Logo className="h-6 w-auto shrink-0" />
-            <span className="whitespace-nowrap">AI Security Nexus</span>
+            <span className="whitespace-nowrap max-[359px]:text-sm">AI Security Nexus</span>
           </HashLink>
 
           <nav aria-label="Main" className="hidden h-full md:mr-auto md:flex">

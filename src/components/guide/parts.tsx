@@ -3,12 +3,15 @@ import { ExternalLink } from 'lucide-react';
 
 /** Typographic building blocks for the guides: open text, hairlines, no boxes in boxes. */
 
-export const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (
+/** Part of the data comes from outside: only a web address may become a link, never `javascript:` or `data:`. */
+export const isWebAddress = (url: string): boolean => /^https?:\/\//i.test(url);
+
+export const ExtLink: React.FC<{ href: string; children: React.ReactNode }> = ({ href, children }) => (!isWebAddress(href) ? <>{children}</> : (
   <a href={href} target="_blank" rel="noopener noreferrer" className="break-words text-cyan-400 hover:underline">
     {children}
     <ExternalLink className="ml-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" />
   </a>
-);
+));
 
 /** Splits "Lead: detail" only when the lead is short enough to be a label. */
 export const splitLead = (item: string): { lead: string; detail: string } => {

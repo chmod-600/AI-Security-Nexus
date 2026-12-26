@@ -6,6 +6,8 @@ on:
     - cron: '0 4 * * 1'
   workflow_dispatch:
 
+# The data from outside is read, checked and built with read access only. A second job, which installs
+# nothing, saves the four files it is allowed to change.
 permissions:
   contents: read
 
@@ -19,16 +21,19 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: read
+    outputs:
+      changes_detected: ${{ steps.git-check.outputs.changes_detected }}
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: 'npm'
@@ -62,11 +67,41 @@ jobs:
             echo "changes_detected=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commit and Push Updated MITRE ATLAS Data (Schedule / Manual Only)
+      - name: Hand the new data to the next job
         if: steps.git-check.outputs.changes_detected == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: atlas
+          path: |
+            src/data/data_mitre_atlas.ts
+            src/data/data_mitre_atlas_index.ts
+            src/routes.generated.ts
+            docs/
+          if-no-files-found: error
+          retention-days: 1
+
+  save:
+    name: Save the New Data
+    needs: sync-atlas
+    if: needs.sync-atlas.outputs.changes_detected == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Take the New Data
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: atlas
+          path: .
+
+      - name: Commit and Push Updated MITRE ATLAS Data (Schedule / Manual Only)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add src/data/data_mitre_atlas.ts src/data/data_mitre_atlas_index.ts src/routes.generated.ts docs/
           git diff --staged --quiet || (git commit -m "feat(atlas): auto-sync MITRE ATLAS threat techniques and matrix [skip ci]" && git push)
-

@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { atlasProblems, isVersionPointer } from './atlas-safety.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -54,6 +55,7 @@ async function fetchAuthoritativeAtlasYaml() {
 
     // Check if the response is a relative path pointer to another YAML version file
     if (trimmed.endsWith('.yaml') && trimmed.length < 120 && !trimmed.includes('\n')) {
+      if (!isVersionPointer(trimmed)) throw new Error(`Unexpected version pointer: ${trimmed}`);
       if (trimmed.startsWith('v6/')) {
         currentUrl = `https://raw.githubusercontent.com/mitre-atlas/atlas-data/main/dist/${trimmed}`;
       } else {
@@ -403,6 +405,8 @@ async function main() {
   try {
     const rawYaml = await fetchAuthoritativeAtlasYaml();
     const processed = processAtlasData(rawYaml);
+    const problems = atlasProblems(processed);
+    if (problems.length > 0) throw new Error(`The new data is not safe to publish:\n${problems.slice(0, 20).join('\n')}`);
 
     console.log(`✨ Processed ${processed.metadata.totalTactics} tactics, ${processed.metadata.totalTechniques} total techniques/subtechniques, ${processed.metadata.totalProcedureExamples} procedure examples, and ${processed.metadata.totalMitigations} mitigations.`);
 

@@ -94,7 +94,9 @@ The site is a Cloudflare Worker that only serves files, at `https://ai-security-
 - **From a computer**: `npx cf auth login` once, then `npm run deploy`. `npx cf deploy ./dist --dry-run` checks without publishing.
 - **From GitHub**: [`deploy.yml`](../.github/workflows/deploy.yml) builds, runs all the tests and deploys on every push to `main`, if the repository has a `CLOUDFLARE_API_TOKEN` secret. Without it, the run ends with a warning and the site stays as it is.
 - **GitHub Pages** publishes only [`old-site/`](../old-site/index.html), which sends visitors and old links to the new address.
-- **Content Security Policy**: written in every page by `vite.config.ts`. Inline scripts are allowed only by hash. `frame-ancestors` (only gabrielemossino.com may show the site in a frame) and the cache rules are in the `_headers` file written by `scripts/prerender.mjs`.
+- **Content Security Policy**: written in every page by `vite.config.ts`. Inline scripts are allowed only by hash. `scripts/prerender.mjs` repeats it in the `_headers` file, with `frame-ancestors` (only gabrielemossino.com may show the site in a frame) and the cache rules.
+- **Redirects**: `_redirects` has one rule for each folder. Never write `/ai-security-nexus/*`: `/ai-security-nexus//another-site.com` would send visitors to that site.
+- **Workflows**: actions are pinned to a commit and updated by Dependabot. Jobs that install packages can only read the repository; the two jobs that save changes install nothing. The ATLAS data is checked by `scripts/atlas-safety.mjs` before it is written.
 
 ---
 

@@ -127,14 +127,52 @@ test('Motion - lists and labs glide to their new state', async () => {
 test('Motion - pictures below the screen draw when reached, and are whole on paper', async () => {
   const address = '/owasp-llm-top-10/llm01-2026-prompt-injection/';
   const faded = () => [...document.querySelectorAll('main figure li')].filter((s) => getComputedStyle(s).opacity !== '1').length;
+  // Steps are held back only once the page is alive, which takes longer on a slow computer
+  const waiting = (page) => page.waitForFunction(faded, { timeout: 10000 });
   const tab = await open(address, { width: 390 });
-  assert.ok(await tab.evaluate(faded) > 0, 'Steps wait for the reader');
+  await waiting(tab);
   await tab.$eval('main figure', (f) => f.scrollIntoView({ block: 'center' }));
   await tab.waitForFunction(() => [...document.querySelectorAll('main figure')][0].querySelectorAll('li').length > 0
     && [...document.querySelector('main figure').querySelectorAll('li')].every((s) => getComputedStyle(s).opacity === '1'), { timeout: 5000 });
   const paper = await open(address, { width: 390 });
+  await waiting(paper);
   await paper.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
   assert.equal(await paper.evaluate(faded), 0);
+});
+
+test('Motion - the phone menu only ever comes in from the right', async () => {
+  const tab = await open('/', { width: 390, height: 800 });
+  const seen = await tab.evaluate(async () => {
+    document.querySelector('button[aria-label="Open navigation menu"]').click();
+    const lefts = [];
+    let scrolled = 0;
+    for (const start = performance.now(); performance.now() - start < 600;) {
+      await new Promise(requestAnimationFrame);
+      const menu = document.querySelector('#primary-navigation');
+      if (!menu) continue;
+      lefts.push(menu.getBoundingClientRect().left);
+      // What Safari does when something off the screen is focused
+      menu.parentElement.scrollLeft = 320;
+      scrolled = Math.max(scrolled, menu.parentElement.scrollLeft);
+    }
+    return { lefts, scrolled, focused: document.activeElement.getAttribute('aria-label') };
+  });
+  const end = seen.lefts.at(-1);
+  assert.ok(seen.lefts.length > 5 && seen.lefts.every((x) => x >= end - 1), `The menu went past its place: ${seen.lefts.map(Math.round)}`);
+  assert.equal(end, 0, 'The menu fills the screen');
+  assert.equal(await tab.$eval('#primary-navigation', (menu) => menu.offsetWidth), 390);
+  const closeTop = await tab.$eval('#primary-navigation', (menu) => {
+    menu.scrollTop = menu.scrollHeight;
+    return menu.scrollTop > 0 && menu.querySelector('button').getBoundingClientRect().top;
+  });
+  assert.ok(closeTop !== false && closeTop >= 0, 'The close button stays in reach while the menu scrolls');
+  for (const width of [320, 390]) {
+    await tab.setViewport({ width, height: 800 });
+    const right = await tab.$eval('button[aria-label="Open navigation menu"]', (b) => b.getBoundingClientRect().right);
+    assert.ok(right <= width - 15, `At ${width}px the menu button must stay on the screen, it ends at ${right}`);
+  }
+  assert.equal(seen.scrolled, 0, 'The menu must not be scrollable sideways');
+  assert.equal(seen.focused, 'Close navigation menu');
 });
 
 test('Reading progress - going on fills the bar of the guide and the circle on the home page', async () => {

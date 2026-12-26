@@ -6,8 +6,8 @@ As a cybersecurity documentation tool, this application enforces strict Content 
 ## Directives
 1. **CSP Strictness in Vite Build**:
    - `default-src 'self'`
-   - `script-src 'self' https://stats.byreference.net`
-   - `connect-src 'self' https://stats.byreference.net`
+   - `script-src 'self' https://stats.byreference.net/js/`
+   - `connect-src 'self' https://stats.byreference.net/api/`
    - `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com`
    - `font-src 'self' https://fonts.gstatic.com`
    - `img-src 'self' data:`
