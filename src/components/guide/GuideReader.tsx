@@ -4,7 +4,11 @@ import HashLink from '../HashLink';
 import { keepInView, useScrollSpy } from '../../utils/useScrollSpy';
 import { addressOf, hrefOf } from '../../routing';
 import { SITE_ORIGIN } from '../../site';
-import { scrollToTop } from '../../utils/navigate';
+import { arrivedBy, scrollToTop } from '../../utils/navigate';
+import { scrollBehaviour } from '../../motion/settings';
+import SlidingMark from '../../motion/SlidingMark';
+import ContentsMenu from '../ContentsMenu';
+import { ReadingBar } from '../ReadingProgress';
 import { CopyButton, ExtLink } from './parts';
 import { progressKey, sanitizeReadProgress } from './readProgress';
 import {
@@ -12,7 +16,7 @@ import {
   GuideDoc, GuideHit, GuidePage,
 } from './model';
 
-const scrollToAnchor = (id: string) => document.getElementById(id)?.scrollIntoView({ block: 'start' });
+const scrollToAnchor = (id: string, behavior: ScrollBehavior = 'auto') => document.getElementById(id)?.scrollIntoView({ block: 'start', behavior });
 
 /** Link inside the guide. Following the current address again still scrolls to its target. */
 const GuideLink: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; onFollow?: () => void }> = ({ href, onFollow, ...rest }) => (
@@ -25,7 +29,7 @@ const GuideLink: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement> & { href
       const isHere = window.location.pathname + window.location.hash === hrefOf(href);
       if (isHere && anchor && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
         e.preventDefault();
-        scrollToAnchor(anchor);
+        scrollToAnchor(anchor, scrollBehaviour());
       }
     }}
   />
@@ -111,7 +115,7 @@ const Contents: React.FC<ContentsProps> = ({ guide, page, isRead, reading, onFol
               {single && isRead(chapter.pages[0]) && <ReadMark />}
             </GuideLink>
             {isOpen && (
-              <ul className="mb-2 border-l border-slate-800">
+              <ul className="relative mb-2 border-l border-slate-800">
                 {chapter.pages.map((p) => (
                   <li key={p.id}>
                     {!single && (
@@ -119,7 +123,7 @@ const Contents: React.FC<ContentsProps> = ({ guide, page, isRead, reading, onFol
                         href={hrefFor(guide, p.id)}
                         onFollow={onFollow}
                         aria-current={p === page ? 'page' : undefined}
-                        className={`-ml-px block border-l py-2 lg:py-1.5 pl-3 ${p === page ? (p.sections.length > 1 ? 'border-transparent font-semibold text-ink' : 'border-cyan-500 font-medium text-cyan-400') : 'border-transparent text-slate-400 hover:text-ink'}`}
+                        className={`-ml-px block border-l py-2 lg:py-1.5 pl-3 ${p === page ? (p.sections.length > 1 ? 'border-transparent font-semibold text-ink' : 'border-transparent font-medium text-cyan-400') : 'border-transparent text-slate-400 hover:text-ink'}`}
                       >
                         {p.title}
                         {isRead(p) && <ReadMark />}
@@ -129,13 +133,14 @@ const Contents: React.FC<ContentsProps> = ({ guide, page, isRead, reading, onFol
                       <ul className="pb-1">
                         {p.sections.map((s) => (
                           <li key={s.id}>
-                            <GuideLink href={hrefFor(guide, s.id)} onFollow={onFollow} aria-current={reading === s.id ? 'location' : undefined} className={`-ml-px block border-l py-1.5 lg:py-1 ${single ? 'pl-3' : 'pl-6'} ${reading === s.id ? 'border-cyan-500 font-medium text-cyan-400' : 'border-transparent text-slate-500 hover:text-ink'}`}>{s.title}</GuideLink>
+                            <GuideLink href={hrefFor(guide, s.id)} onFollow={onFollow} aria-current={reading === s.id ? 'location' : undefined} className={`-ml-px block border-l py-1.5 lg:py-1 ${single ? 'pl-3' : 'pl-6'} ${reading === s.id ? 'border-transparent font-medium text-cyan-400' : 'border-transparent text-slate-500 hover:text-ink'}`}>{s.title}</GuideLink>
                           </li>
                         ))}
                       </ul>
                     )}
                   </li>
                 ))}
+                <SlidingMark on={page.sections.length > 1 ? '[aria-current="location"]' : '[aria-current="page"]'} watch={`${page.id} ${reading}`} side="left" />
               </ul>
             )}
           </li>
@@ -193,16 +198,26 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
     saveRead(isRead(p) ? readIds.filter((id) => !ids.includes(id)) : [...new Set([...readIds, ...ids])]);
   };
 
+  /** Going on to the next page means this one is finished. The button still takes it back. */
+  const finish = (p: GuidePage) => { if (!isRead(p)) toggleRead(p); };
+  const partsOf = (open: GuidePage | null) => guide.chapters.filter((c) => !c.lookup).map((c) => ({
+    id: c.id, read: c.pages.filter(isRead).length, total: c.pages.length, current: open !== null && c.pages.includes(open),
+  }));
+
   const target = findTarget(guide, targetId);
   const page = target?.page ?? null;
   const anchor = target?.anchor ?? null;
+  const lastPage = useRef<GuidePage | null>(null);
 
   useEffect(() => {
     setMenuOpen(false);
     setQuery('');
-    if (anchor) scrollToAnchor(anchor);
+    // A point of the page being read is reached by scrolling; a new page opens already there
+    const samePage = lastPage.current === page && arrivedBy() === 'link';
+    lastPage.current = page;
+    if (anchor) scrollToAnchor(anchor, samePage ? scrollBehaviour() : 'auto');
     else scrollToTop();
-  }, [targetId, anchor]);
+  }, [targetId, anchor, page]);
 
   // The contents list follows the reader: the current section is marked and stays in view.
   const reading = useScrollSpy(page ? page.sections.map((x) => x.id) : []);
@@ -236,6 +251,7 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
               </GuideLink>
             )}
           </div>
+          <ReadingBar parts={partsOf(null)} className="mt-6 flex" />
           {readCount > 0 && (
             <p className="mt-3 text-sm text-slate-500">
               {readCount} of {pages.length} pages marked as read.{' '}
@@ -260,7 +276,7 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
                           {done === total ? <>Read<Check className="ml-1.5 inline h-3.5 w-3.5 text-emerald-400" aria-hidden="true" /></> : `${total} ${total === 1 ? 'page' : 'pages'}${done > 0 ? `, ${done} read` : ''}`}
                         </span>
                         <span aria-hidden="true" className="mt-2 block h-1 rounded bg-slate-800">
-                          <span className="block h-1 rounded bg-emerald-500" style={{ width: `${(done / total) * 100}%` }} />
+                          <span className={`block h-1 rounded ${done === total ? 'bg-emerald-500' : 'bg-cyan-500'}`} style={{ width: `${(done / total) * 100}%` }} />
                         </span>
                       </GuideLink>
                     </li>
@@ -270,7 +286,7 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
 
               <details className="group mt-8 border-t border-slate-800">
                 <summary className="flex cursor-pointer list-none items-center gap-2 py-4 font-semibold text-ink hover:text-cyan-400 [&::-webkit-details-marker]:hidden">
-                  <ChevronDown className="h-4 w-4 -rotate-90 text-slate-500 group-open:rotate-0" aria-hidden="true" />All pages
+                  <ChevronDown className="h-4 w-4 -rotate-90 text-slate-500 transition-transform group-open:rotate-0" aria-hidden="true" />All pages
                 </summary>
                 <div className="gap-x-10 pb-6 sm:columns-2">
                   {guide.chapters.map((chapter) => (
@@ -326,7 +342,7 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
   return (
     <div className="mx-auto max-w-6xl px-4 md:px-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
       {/* Mobile: contents and search stay one tap away while reading */}
-      <div className="sticky top-14 z-20 -mx-4 border-b border-slate-800 bg-slate-950 px-4 md:-mx-8 md:px-8 lg:hidden">
+      <div className="contents-bar sticky top-14 z-20 -mx-4 border-b border-slate-800 bg-slate-950 px-4 md:-mx-8 md:px-8 lg:hidden">
         <button
           type="button"
           aria-expanded={menuOpen}
@@ -336,17 +352,18 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
         >
           <span className="shrink-0 font-medium text-ink">Contents</span>
           <span className="min-w-0 flex-1 truncate text-slate-500">{(page.sections.length > 1 && page.sections.find((x) => x.id === reading)?.title) || page.title}</span>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
+        <ReadingBar parts={partsOf(page)} className="-mt-1 flex pb-2" />
         {menuOpen && (
-          <nav id="guide-menu" aria-label="Guide contents" className="max-h-[calc(100dvh-7.5rem)] space-y-3 overflow-y-auto overscroll-contain pb-6 pt-1">
+          <ContentsMenu id="guide-menu" label="Guide contents" className="space-y-3 pt-1">
             <SearchField guide={guide} query={query} onChange={setQuery} />
             {searching ? results : <Contents guide={guide} page={page} isRead={isRead} reading={reading} onFollow={follow} />}
-          </nav>
+          </ContentsMenu>
         )}
       </div>
 
-      <aside ref={sidebarRef} className="sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto overscroll-contain py-8 pr-2 lg:block">
+      <aside ref={sidebarRef} className="contents-side sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto overscroll-contain py-8 pr-2 lg:block">
         <p className="mb-3 font-semibold leading-snug text-ink">{guide.title}</p>
         <SearchField guide={guide} query={query} onChange={setQuery} />
         <nav aria-label="Guide contents" className="mt-4">
@@ -354,7 +371,8 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
         </nav>
       </aside>
 
-      <div className="min-w-0 py-8">
+      <div className="min-w-0 pb-8 pt-8 lg:pt-3">
+        <ReadingBar parts={partsOf(page)} className="guide-progress sticky top-14 z-10 mb-3 hidden h-9 bg-slate-950 lg:flex" />
         {searching && <div className="hidden lg:block">{results}</div>}
         <article className={searching ? 'lg:hidden' : undefined}>
           <header className="mb-8">
@@ -368,7 +386,7 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
 
           <div className="space-y-12">
             {page.sections.map((section) => (
-              <section key={section.id} id={section.id} aria-label={alone ? page.title : section.title} className="scroll-mt-32 space-y-4 lg:scroll-mt-20">
+              <section key={section.id} id={section.id} aria-label={alone ? page.title : section.title} className="scroll-mt-36 space-y-4 lg:scroll-mt-28">
                 {!alone && (
                   <div>
                     <div className="flex items-baseline justify-between gap-4">
@@ -385,18 +403,18 @@ const GuideReader: React.FC<{ guide: GuideDoc; targetId?: string | null }> = ({ 
 
           <footer className="mt-14 space-y-6 border-t border-slate-800 pt-6">
             <button type="button" aria-pressed={read} onClick={() => toggleRead(page)} className="inline-flex items-center gap-2 rounded border border-slate-600 px-3 py-2 text-sm text-slate-200 hover:border-cyan-500">
-              <Check className={`h-4 w-4 ${read ? 'text-emerald-400' : 'text-slate-500'}`} aria-hidden="true" />
+              <Check key={String(read)} className={`h-4 w-4 ${read ? 'animate-pop text-emerald-400' : 'text-slate-500'}`} aria-hidden="true" />
               {read ? 'Read' : 'Mark as read'}
             </button>
             <nav aria-label="Previous and next page" className="grid gap-4 sm:grid-cols-2">
               {previous ? (
-                <GuideLink href={hrefFor(guide, previous.id)} className="group block">
+                <GuideLink href={hrefFor(guide, previous.id)} rel="prev" className="group block">
                   <span className="block text-sm text-slate-500">Previous</span>
                   <span className="text-slate-200 group-hover:text-cyan-400">{previous.title}</span>
                 </GuideLink>
               ) : <span className="hidden sm:block" />}
               {following && (
-                <GuideLink href={hrefFor(guide, following.id)} className="group block sm:text-right">
+                <GuideLink href={hrefFor(guide, following.id)} rel="next" onFollow={() => finish(page)} className="group block sm:text-right">
                   <span className="block text-sm text-slate-500">Next</span>
                   <span className="font-medium text-ink group-hover:text-cyan-400">{following.title}</span>
                 </GuideLink>

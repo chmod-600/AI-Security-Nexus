@@ -28,7 +28,7 @@ export const Reset: React.FC<{ onClick: () => void; children?: React.ReactNode }
 
 /** The outcome of a lab. The title always says it in words, colour only repeats it. */
 export const Verdict: React.FC<{ good: boolean; title: string; children: React.ReactNode }> = ({ good, title, children }) => (
-  <div role="status" aria-live="polite" className={`border-l-2 pl-4 leading-7 text-slate-300 ${good ? 'border-emerald-500' : 'border-red-500'}`}>
+  <div role="status" aria-live="polite" className={`border-l-2 pl-4 leading-7 text-slate-300 transition-colors duration-300 ${good ? 'border-emerald-500' : 'border-red-500'}`}>
     <p className={`font-semibold ${good ? 'text-emerald-400' : 'text-red-400'}`}>{title}</p>
     {children}
   </div>
@@ -58,7 +58,7 @@ export const Box: React.FC<{ title: string; children?: React.ReactNode; dashed?:
 
 /** Steps joined by arrows: a column on phones, a row from `sm` when there is room. */
 export const Flow: React.FC<{ label: string; steps: React.ReactNode[]; stacked?: boolean }> = ({ label, steps, stacked }) => (
-  <ol aria-label={label} className={`flex flex-col gap-2 ${stacked ? '' : 'sm:flex-row sm:items-stretch'}`}>
+  <ol aria-label={label} data-draw="" className={`flex flex-col gap-2 ${stacked ? '' : 'sm:flex-row sm:items-stretch'}`}>
     {steps.map((step, i) => (
       <li key={i} className={`flex min-w-0 flex-col gap-2 ${stacked ? '' : 'sm:flex-1 sm:flex-row sm:items-center'}`}>
         <div className="min-w-0 flex-1 self-stretch">{step}</div>
@@ -75,6 +75,6 @@ export const Flow: React.FC<{ label: string; steps: React.ReactNode[]; stacked?:
 
 export const Meter: React.FC<{ value: number; max: number; label: string; tone?: string }> = ({ value, max, label, tone = 'bg-cyan-500' }) => (
   <div role="img" aria-label={label} className="flex gap-0.5">
-    {Array.from({ length: max }, (_, i) => <span key={i} className={`h-1.5 flex-1 ${i < value ? tone : 'bg-slate-800'}`} />)}
+    {Array.from({ length: max }, (_, i) => <span key={i} className={`h-1.5 flex-1 transition-colors duration-300 ${i < value ? tone : 'bg-slate-800'}`} />)}
   </div>
 );

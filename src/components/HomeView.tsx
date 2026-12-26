@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { TEST_DATA } from '../data/data';
 import { FrameworkList, GuideList, SystemPicker, TopicList } from './IndexLists';
 import HashLink from './HashLink';
+import { ReadingRing } from './ReadingProgress';
 
 const HomeView: React.FC<{ onOpenSearch: () => void }> = ({ onOpenSearch }) => (
   <div className="mx-auto max-w-6xl px-4 md:px-8">
@@ -16,6 +17,7 @@ const HomeView: React.FC<{ onOpenSearch: () => void }> = ({ onOpenSearch }) => (
       <button
         type="button"
         onClick={onOpenSearch}
+        data-opens-search=""
         className="mt-8 flex w-full max-w-2xl items-center gap-3 rounded border border-slate-600 bg-slate-900 px-4 py-3 text-left text-slate-500 hover:border-cyan-500"
       >
         <Search className="h-5 w-5 shrink-0" aria-hidden="true" />
@@ -24,9 +26,9 @@ const HomeView: React.FC<{ onOpenSearch: () => void }> = ({ onOpenSearch }) => (
     </section>
 
     <section aria-labelledby="home-start" className="mb-14 border-y border-slate-800 py-8">
-      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <h2 id="home-start" className="text-xl font-semibold text-ink">New here? Choose what you work with</h2>
-        <HashLink href="#/start" className="text-cyan-400 hover:underline">Learn the basics</HashLink>
+        <HashLink href="#/start" className="group flex items-center gap-2 text-cyan-400"><span className="group-hover:underline">Learn the basics</span><ReadingRing route="start" /></HashLink>
       </div>
       <SystemPicker brief />
     </section>

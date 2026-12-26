@@ -109,7 +109,7 @@ const Draw: React.FC<{ figure: GuideFigureData }> = ({ figure: f }) => {
           {f.bars.map((b) => (
             <li key={b.name}>
               <p className="flex justify-between gap-4 text-slate-300"><span>{b.name}</span><span className="shrink-0 font-medium text-ink">{b.shown}</span></p>
-              <div className="mt-1 h-2 rounded-sm bg-slate-800" aria-hidden="true"><div className={`h-2 rounded-sm ${BAR[b.tone ?? 'accent']}`} style={{ width: `${(b.value / f.max) * 100}%` }} /></div>
+              <div className="mt-1 h-2 rounded-sm bg-slate-800" aria-hidden="true"><div data-bar="" className={`h-2 origin-left rounded-sm ${BAR[b.tone ?? 'accent']}`} style={{ width: `${(b.value / f.max) * 100}%` }} /></div>
             </li>
           ))}
         </ul>

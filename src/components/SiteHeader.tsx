@@ -5,6 +5,8 @@ import {
   ActivePillarKey, AppView, DOMAIN_FILTERED_VIEWS, NAV_SECTIONS, isActivePage, sectionForView,
 } from '../navigation';
 import { Theme, applyTheme, currentTheme } from '../utils/theme';
+import { turnTheme } from '../motion/pageTurn';
+import { useLeave } from '../motion/useLeave';
 import HashLink from './HashLink';
 import Logo from './Logo';
 
@@ -15,6 +17,52 @@ const DOMAIN_OPTIONS: { id: GlobalDomain; label: string }[] = [
   { id: 'MCP', label: 'MCP' },
   { id: 'ML', label: 'Machine learning' },
 ];
+
+/** The menu of phones. It slides in from the side, its groups follow, and it slides out when it closes. */
+const Drawer: React.FC<{ currentView: AppView; activePillar: ActivePillarKey; onClose: () => void }> = ({ currentView, activePillar, onClose }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  useLeave(ref, 'drawer');
+  return (
+    <div ref={ref} className="fixed inset-0 z-40 overflow-hidden md:hidden">
+      <div data-shade="" className="animate-modal-backdrop absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
+      <nav
+        id="primary-navigation"
+        aria-label="All pages"
+        className="site-drawer animate-drawer absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto border-l border-slate-800 bg-slate-900"
+      >
+        <div className="flex h-14 items-center justify-between border-b border-slate-800 pl-5 pr-2">
+          <span className="font-medium text-ink">Menu</span>
+          <button type="button" onClick={onClose} aria-label="Close navigation menu" className="mobile-menu-button text-slate-400" autoFocus>
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+        <ul className="p-3">
+          {NAV_SECTIONS.map((section, i) => (
+            <li key={section.id} style={{ animationDelay: `${60 + i * 45}ms` }} className="animate-drawer-item border-b border-slate-800 py-2 last:border-0">
+              <HashLink href={section.href} onClick={onClose} className="block px-2 py-2 font-medium text-ink">
+                {section.label}
+              </HashLink>
+              {section.pages.map((page) => {
+                const active = isActivePage(page, currentView, activePillar);
+                return (
+                  <HashLink
+                    key={page.href}
+                    href={page.href}
+                    onClick={onClose}
+                    aria-current={active ? 'page' : undefined}
+                    className={`block rounded px-2 py-2 text-sm ${active ? 'bg-cyan-950 text-cyan-400' : 'text-slate-400'}`}
+                  >
+                    {page.label}
+                  </HashLink>
+                );
+              })}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+};
 
 interface SiteHeaderProps {
   currentView: AppView;
@@ -31,10 +79,14 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
   useEffect(() => { setTheme(currentTheme()); }, []);
   const activeSection = sectionForView(currentView);
   const nextTheme: Theme = theme === 'dark' ? 'light' : 'dark';
+  const [turned, setTurned] = useState(false);
 
-  const toggleTheme = () => {
-    applyTheme(nextTheme);
-    setTheme(nextTheme);
+  const toggleTheme = (e: React.MouseEvent) => {
+    void turnTheme(() => {
+      applyTheme(nextTheme);
+      setTheme(nextTheme);
+      setTurned(true);
+    }, e.currentTarget);
   };
 
   return (
@@ -54,11 +106,10 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
                   key={section.id}
                   href={section.href}
                   aria-current={active ? 'true' : undefined}
-                  className={`flex h-full items-center border-b-2 px-3 text-sm transition-colors ${
-                    active ? 'border-cyan-500 font-medium text-ink' : 'border-transparent text-slate-400 hover:text-ink'
-                  }`}
+                  className={`relative flex h-full items-center px-3 text-sm ${active ? 'font-medium text-ink' : 'text-slate-400 hover:text-ink'}`}
                 >
                   {section.label}
+                  {active && <span aria-hidden="true" className="nav-mark absolute inset-x-0 bottom-0 h-0.5 bg-cyan-500" />}
                 </HashLink>
               );
             })}
@@ -67,6 +118,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
           <button
             type="button"
             onClick={onOpenSearch}
+            data-opens-search=""
             aria-label="Search"
             className="mobile-menu-button gap-2 text-sm text-slate-400 hover:text-ink lg:min-h-0 lg:w-52 lg:justify-start lg:rounded lg:border lg:border-slate-700 lg:px-3 lg:py-1.5"
           >
@@ -81,7 +133,9 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
             title={`Switch to ${nextTheme} theme`}
             className="mobile-menu-button text-slate-400 hover:text-ink"
           >
-            {theme === 'dark' ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+            {theme === 'dark'
+              ? <Sun key="sun" className={`h-4 w-4 ${turned ? 'animate-pop' : ''}`} aria-hidden="true" />
+              : <Moon key="moon" className={`h-4 w-4 ${turned ? 'animate-pop' : ''}`} aria-hidden="true" />}
           </button>
           <button
             type="button"
@@ -96,46 +150,7 @@ const SiteHeader: React.FC<SiteHeaderProps> = ({ currentView, activePillar, onOp
         </div>
       </header>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <div className="absolute inset-0 bg-black/50" onClick={onClose} aria-hidden="true" />
-          <nav
-            id="primary-navigation"
-            aria-label="All pages"
-            className="site-drawer absolute inset-y-0 right-0 w-[min(20rem,calc(100vw-3rem))] overflow-y-auto border-l border-slate-800 bg-slate-900"
-          >
-            <div className="flex h-14 items-center justify-between border-b border-slate-800 pl-5 pr-2">
-              <span className="font-medium text-ink">Menu</span>
-              <button type="button" onClick={onClose} aria-label="Close navigation menu" className="mobile-menu-button text-slate-400" autoFocus>
-                <X className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
-            <ul className="p-3">
-              {NAV_SECTIONS.map((section) => (
-                <li key={section.id} className="border-b border-slate-800 py-2 last:border-0">
-                  <HashLink href={section.href} onClick={onClose} className="block px-2 py-2 font-medium text-ink">
-                    {section.label}
-                  </HashLink>
-                  {section.pages.map((page) => {
-                    const active = isActivePage(page, currentView, activePillar);
-                    return (
-                      <HashLink
-                        key={page.href}
-                        href={page.href}
-                        onClick={onClose}
-                        aria-current={active ? 'page' : undefined}
-                        className={`block rounded px-2 py-2 text-sm ${active ? 'bg-cyan-950 text-cyan-400' : 'text-slate-400'}`}
-                      >
-                        {page.label}
-                      </HashLink>
-                    );
-                  })}
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      )}
+      {isOpen && <Drawer currentView={currentView} activePillar={activePillar} onClose={onClose} />}
     </>
   );
 };
@@ -175,11 +190,12 @@ export const SectionNav: React.FC<SectionNavProps> = ({ currentView, activePilla
                 key={page.href}
                 href={page.href}
                 aria-current={active ? 'page' : undefined}
-                className={`shrink-0 whitespace-nowrap py-2.5 pr-5 text-sm transition-colors ${
-                  active ? 'font-medium text-cyan-400' : 'text-slate-400 hover:text-ink'
-                }`}
+                className={`shrink-0 whitespace-nowrap py-2.5 pr-5 text-sm ${active ? 'font-medium text-cyan-400' : 'text-slate-400 hover:text-ink'}`}
               >
-                {page.label}
+                <span className="relative block">
+                  {page.label}
+                  {active && <span aria-hidden="true" className="section-mark absolute inset-x-0 -bottom-2.5 h-0.5 bg-cyan-500" />}
+                </span>
               </HashLink>
             );
           })}

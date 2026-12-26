@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useLeave } from '../motion/useLeave';
 
 /** The one dialog of the site: Escape, click outside, focus kept inside and given back on close. */
 const Dialog: React.FC<{
@@ -14,6 +15,8 @@ const Dialog: React.FC<{
   children: React.ReactNode;
 }> = ({ titleId, title, kicker, head, onClose, footer, children }) => {
   const cardRef = useRef<HTMLDivElement>(null);
+  const shadeRef = useRef<HTMLDivElement>(null);
+  useLeave(shadeRef, 'dialog');
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
 
@@ -48,6 +51,7 @@ const Dialog: React.FC<{
 
   const content = (
     <div
+      ref={shadeRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -56,6 +60,7 @@ const Dialog: React.FC<{
     >
       <div
         ref={cardRef}
+        data-card=""
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         className={`animate-modal-card flex ${head ? 'max-h-[min(40rem,80dvh)]' : 'max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-2rem)]'} w-full max-w-3xl flex-col rounded border border-slate-700 bg-slate-950 outline-none`}

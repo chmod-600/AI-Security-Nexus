@@ -8,6 +8,7 @@ import { findTarget, GuideDoc, GuidePage, pagesOf, plainText } from './guide/mod
 import { progressKey, sanitizeReadProgress } from './guide/readProgress';
 import { scrollToTop } from '../utils/navigate';
 import HashLink from './HashLink';
+import { ReadingBar } from './ReadingProgress';
 import { SystemPicker } from './IndexLists';
 import { Quiz } from './start/Quiz';
 import { START_FIGURES, StartFigure } from './start/StartFigures';
@@ -55,7 +56,7 @@ export const GUIDE: GuideDoc = {
   publisher: 'AI Security Nexus',
   intro: 'AI security from zero, in ten short steps.',
   changes: 'These lessons are written by AI Security Nexus for people new to the subject. They are not an OWASP, Google or MITRE publication. The shop is invented; the cases marked “It happened” link to their sources.',
-  chapters: LESSON_GROUPS.map((g) => ({ id: `group-${g.id}`, title: g.title, tagline: g.tagline, pages: g.lessons.map(lessonPage) })),
+  chapters: LESSON_GROUPS.map((g) => ({ id: `group-${g.id}`, title: g.title, tagline: g.tagline, lookup: g.id === 'help', pages: g.lessons.map(lessonPage) })),
 };
 
 const readSections = (): Set<string> => {
@@ -94,6 +95,7 @@ const Cover: React.FC = () => {
           </div>
           {next && <HashLink href={`#/start/${next.id}`} className="rounded bg-cyan-500 px-4 py-2.5 text-sm font-medium text-slate-950 hover:bg-cyan-600">{started ? `Continue with step ${steps.indexOf(next) + 1}` : 'Begin with step 1'}</HashLink>}
         </div>
+        <ReadingBar className="mt-5 flex" parts={GUIDE.chapters.filter((c) => !c.lookup).map((c) => ({ id: c.id, read: c.pages.filter(isRead).length, total: c.pages.length }))} />
         <div className="mt-6 grid gap-x-10 gap-y-8 md:grid-cols-3">
           {GUIDE.chapters.slice(0, 3).map((chapter) => (
             <div key={chapter.id}>

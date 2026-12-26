@@ -131,6 +131,22 @@ test('Browser - links published before December 2026 open their page', async () 
   await tab.close();
 });
 
+test('Browser - the home page, the indexes and the lists opened from a link start at the top', async () => {
+  const tab = await newTab();
+  await tab.setViewport({ width: 1280, height: 500 }); // low enough for every page to scroll
+  await open(tab, '#/secure-mcp-guide');
+  for (const ref of ['#/dashboard', '#/topics', '#/frameworks', '#/tests', '#/guides']) {
+    await tab.evaluate(() => window.scrollTo(0, 400));
+    await tab.waitForFunction(() => window.scrollY > 100);
+    await tab.evaluate((href) => document.querySelector(`header a[href="${href}"]`).click(), hrefOf(ref));
+    // The old page stays for a moment while the new one is prepared
+    await tab.waitForFunction((h) => location.pathname === h && document.querySelector('link[rel="canonical"]').href.endsWith(h) && !document.documentElement.dataset.turn, {}, hrefOf(ref));
+    assert.equal(await tab.evaluate(() => window.scrollY), 0, ref);
+  }
+  assert.deepEqual(tab.errors, []);
+  await tab.close();
+});
+
 test('Browser - an address with a point inside a page scrolls to it', async () => {
   const tab = await newTab();
   await open(tab, '#/genai-data-security/DSGAI01-controls');
@@ -151,7 +167,8 @@ test('Browser - search finds a risk and opens it from the keyboard', async () =>
   await tab.waitForFunction(() => /Prompt Injection/i.test(document.querySelector('[role="option"][aria-selected="true"]')?.textContent ?? ''));
   await tab.keyboard.press('Enter');
   await tab.waitForFunction((home) => location.pathname !== home && !document.querySelector('[role="dialog"]'), { timeout: 8000 }, BASE);
-  assert.match(await heading(tab), /Prompt Injection/i);
+  // The address changes at once, the page is drawn with its transition a moment later
+  await tab.waitForFunction(() => /Prompt Injection/i.test(document.querySelector('main h1')?.textContent ?? ''), { timeout: 8000 });
   assert.deepEqual(tab.errors, []);
   await tab.close();
 });

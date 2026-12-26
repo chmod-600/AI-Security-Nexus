@@ -8,6 +8,7 @@ import { FRAMEWORKS } from '../data/frameworks';
 import { GUIDES } from '../data/guides';
 import { planHref, START_CHOICES, StartChoiceId } from '../data/start_choices';
 import HashLink from './HashLink';
+import { ReadingRing } from './ReadingProgress';
 
 const TOPIC_ICONS: Record<string, LucideIcon> = {
   'prompt-injection': MessageSquareWarning,
@@ -39,7 +40,7 @@ const SYSTEM_ICONS: Record<StartChoiceId, LucideIcon> = {
 
 const TILE = 'group flex h-full rounded border border-slate-800 bg-slate-900 p-4 hover:border-cyan-500';
 const TileIcon: React.FC<{ icon?: LucideIcon }> = ({ icon: Icon }) =>
-  Icon ? <Icon className="h-6 w-6 shrink-0 text-cyan-400" strokeWidth={1.6} aria-hidden="true" /> : null;
+  Icon ? <Icon className="tile-icon h-6 w-6 shrink-0 text-cyan-400" strokeWidth={1.6} aria-hidden="true" /> : null;
 
 /** "What are you working with?": each choice opens a short reading plan. */
 export const SystemPicker: React.FC<{ brief?: boolean }> = ({ brief }) => (
@@ -79,7 +80,7 @@ export const FrameworkList: React.FC<{ brief?: boolean }> = ({ brief }) => (
   <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
     {FRAMEWORKS.map((f) => (
       <li key={f.id}>
-        <HashLink href={f.href} className={`${TILE} gap-3 ${brief ? 'items-start' : 'flex-col'}`}>
+        <HashLink href={f.href} className={`${TILE} relative gap-3 ${brief ? 'items-start' : 'flex-col'}`}>
           <TileIcon icon={FRAMEWORK_ICONS[f.id]} />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="text-sm text-slate-500">{f.publisher}</span>
@@ -87,6 +88,8 @@ export const FrameworkList: React.FC<{ brief?: boolean }> = ({ brief }) => (
             {!brief && <span className="mt-1.5 text-sm leading-6 text-slate-400">{f.covers}</span>}
             <span className="mt-1.5 text-sm text-slate-500">{f.size}{!brief && `, ${f.edition}`}</span>
           </span>
+          {/* The only list here that is read page by page, like a guide */}
+          {f.id === 'dsgai' && <ReadingRing route="genai-data-security" className={brief ? '-mr-1 -mt-1' : 'absolute right-3 top-3'} />}
         </HashLink>
       </li>
     ))}
@@ -98,7 +101,10 @@ export const GuideList: React.FC<{ brief?: boolean }> = ({ brief }) => (
     {GUIDES.map((g) => (
       <li key={g.href}>
         <HashLink href={g.href} className={`${TILE} flex-col gap-3`}>
-          <TileIcon icon={GUIDE_ICONS[g.href]} />
+          <span className="flex items-start justify-between">
+            <TileIcon icon={GUIDE_ICONS[g.href]} />
+            <ReadingRing route={g.href.slice(2)} className="-mr-1 -mt-1" />
+          </span>
           <span>
             <span className="block text-lg font-medium leading-snug text-ink group-hover:text-cyan-400">{g.title}</span>
             <span className="mt-0.5 block text-sm text-slate-500">OWASP, {g.edition}</span>

@@ -5,6 +5,7 @@ import { RealWorldIncident, SecurityTool } from '../types';
 import { SEARCH_GROUPS, SearchGroup, SearchItem, atlasItems, getSearchIndex, search } from '../utils/searchIndex';
 import { navigate } from '../utils/navigate';
 import Dialog from './Dialog';
+import SlidingMark from '../motion/SlidingMark';
 
 // The full ATLAS catalogue is megabytes, so its text arrives on demand; codes and names work at once.
 const ATLAS_NAMES = atlasItems(MITRE_ATLAS_TECHNIQUE_INDEX);
@@ -94,12 +95,13 @@ export const SearchPanel: React.FC<SearchProps & { initialQuery?: string }> = ({
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
-      <div className="flex gap-x-5 overflow-x-auto px-5 text-sm scrollbar-hide" role="group" aria-label="What to search">
+      <div className="relative flex gap-x-5 overflow-x-auto px-5 text-sm scrollbar-hide" role="group" aria-label="What to search">
         {SEARCH_GROUPS.map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={group === id} onClick={() => change(query, id)} className={`shrink-0 border-b-2 pb-2.5 pt-1 ${group === id ? 'border-cyan-500 font-medium text-ink' : 'border-transparent text-slate-400 hover:text-ink'}`}>
+          <button key={id} type="button" aria-pressed={group === id} onClick={() => change(query, id)} className={`shrink-0 pb-3 pt-1 ${group === id ? 'font-medium text-ink' : 'text-slate-400 hover:text-ink'}`}>
             {label}
           </button>
         ))}
+        <SlidingMark on='[aria-pressed="true"]' watch={group} side="bottom" />
       </div>
     </div>
   );

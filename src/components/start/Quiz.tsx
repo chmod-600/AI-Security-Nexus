@@ -18,7 +18,7 @@ export const QuizQuestion: React.FC<{ question: Question; initial?: number | nul
             <li key={o.text}>
               <button type="button" aria-pressed={on} onClick={() => setPicked(i)} className={`flex w-full items-start gap-3 rounded border px-4 py-3 text-left leading-6 ${tone}`}>
                 <span className="min-w-0 flex-1">{o.text}</span>
-                {on && (o.right ? <Check className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" /> : <X className="mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />)}
+                {on && (o.right ? <Check className="animate-pop mt-0.5 h-5 w-5 shrink-0 text-emerald-400" aria-hidden="true" /> : <X className="animate-pop mt-0.5 h-5 w-5 shrink-0 text-red-400" aria-hidden="true" />)}
               </button>
             </li>
           );
@@ -26,7 +26,7 @@ export const QuizQuestion: React.FC<{ question: Question; initial?: number | nul
       </ul>
       <div role="status" aria-live="polite">
         {choice && (
-          <p className={`border-l-2 pl-4 leading-7 text-slate-300 ${choice.right ? 'border-emerald-500' : 'border-red-500'}`}>
+          <p key={picked} className={`border-l-2 pl-4 leading-7 text-slate-300 ${choice.right ? 'border-emerald-500' : 'border-red-500'}`}>
             <strong className={`font-semibold ${choice.right ? 'text-emerald-400' : 'text-red-400'}`}>{choice.right ? 'Right.' : 'Not this one.'}</strong>{' '}
             <InlineMarks value={{}}><Inline text={choice.why.replace(/^Yes[.:] ?/, '').replace(/^[a-z]/, (c) => c.toUpperCase())} /></InlineMarks>
           </p>

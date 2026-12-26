@@ -8,6 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadSource, rootDir } from '../tests/helpers/load-ts.mjs';
 
+// A warning from React would be repeated on every page: stop at the first one
+console.error = (...words) => { throw new Error(words.map(String).join(' ').slice(0, 600)); };
+
 const dist = path.join(rootDir, 'dist');
 const started = Date.now();
 const site = await loadSource("export * from './server/render';");

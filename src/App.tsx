@@ -1,10 +1,13 @@
 
-import React, { useEffect, useState, useMemo, Suspense, lazy } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState, useMemo, Suspense, lazy } from 'react';
 import { AppView, hrefForId } from './navigation';
 import { pageTitle } from './pageTitle';
 import { Place, placeAt } from './routing';
 import { SITE_ORIGIN } from './site';
-import { arrivedBy, navigate, onNavigate } from './utils/navigate';
+import { arrivedBy, lastTravel, navigate, onNavigate, scrollToTop } from './utils/navigate';
+import { drawPage } from './motion/drawing';
+import { skipLiveChange, watchLiveChanges } from './motion/liveChanges';
+import { turnPage } from './motion/pageTurn';
 import SiteHeader, { SectionNav } from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
 import HomeView from './components/HomeView';
@@ -18,7 +21,8 @@ import { SecurityTool, RealWorldIncident, GlobalDomain } from './types';
 import { testInDomain } from './utils/catalogue';
 
 /** Brings the index of the whole site with it, so it loads when the search is first opened. */
-const GlobalSearchModal = lazy(() => import('./components/GlobalSearchModal'));
+const loadSearch = () => import('./components/GlobalSearchModal');
+const GlobalSearchModal = lazy(loadSearch);
 const StartView = lazy(() => import('./components/StartView'));
 const TestList = lazy(() => import('./components/TestList'));
 const TestDetail = lazy(() => import('./components/TestDetail'));
@@ -35,8 +39,32 @@ const ToolsDirectoryView = lazy(() => import('./components/ToolsDirectoryView'))
 const IncidentsDirectoryView = lazy(() => import('./components/IncidentsDirectoryView'));
 const MitreAtlasView = lazy(() => import('./components/MitreAtlasView'));
 
+/** Code of each view, asked for as soon as a link to it is touched, so the page is there when it is opened. */
+const VIEW_CODE: Partial<Record<AppView, () => Promise<unknown>>> = {
+  start: () => import('./components/StartView'),
+  tests: () => import('./components/TestList'),
+  detail: () => import('./components/TestDetail'),
+  'threat-model': () => import('./components/ThreatModelling'),
+  'owasp-top10': () => import('./components/OwaspTop10View'),
+  'owasp-ml-top10': () => import('./components/OwaspTop10View'),
+  'owasp-saif-top10': () => import('./components/OwaspTop10View'),
+  'owasp-mcp-top10': () => import('./components/OwaspTop10View'),
+  'owasp-agent-top10': () => import('./components/AgenticTop10View'),
+  'secure-mcp-guide': () => import('./components/SecureMcpGuideView'),
+  'data-security-best-practices': () => import('./components/DataSecurityPracticesView'),
+  'genai-data-security': () => import('./components/GenAiDataSecurityView'),
+  'red-teaming-manual': () => import('./components/RedTeamingManualView'),
+  'securing-agentic-apps': () => import('./components/SecuringAgenticAppsView'),
+  'audit-checklist': () => import('./components/AuditChecklistView'),
+  tools: () => import('./components/ToolsDirectoryView'),
+  incidents: () => import('./components/IncidentsDirectoryView'),
+  'mitre-atlas': () => import('./components/MitreAtlasView'),
+};
+
+const samePlace = (a: Place, b: Place) => a.view === b.view && a.pillar === b.pillar && a.id === b.id;
+
 const ViewLoadingFallback = () => (
-  <p role="status" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-10 text-slate-500 md:px-8">Loading…</p>
+  <p role="status" data-loading="" className="mx-auto min-h-[60vh] max-w-6xl px-4 py-10 text-slate-500 md:px-8">Loading…</p>
 );
 
 /** These views turn their own pages, so moving inside one must not remount it. */
@@ -52,14 +80,28 @@ const decodeAnchor = (text: string): string => {
   }
 };
 
+/** Before the page's own effects. While the HTML is written there is no page to move, and React would warn on each one. */
+const useBeforeEffects = typeof document === 'undefined' ? useEffect : useLayoutEffect;
+
 /** The first page arrives from the server with its title. Later pages set it when they are drawn. */
 const PageHead: React.FC<{ place: Place }> = ({ place }) => {
+  // A guide opened at one of its points then moves there by itself
+  const view = useRef(place.view);
+  useBeforeEffects(() => {
+    if (view.current !== place.view || !SELF_PAGED_VIEWS.has(place.view)) scrollToTop();
+    view.current = place.view;
+  }, [place]);
   useEffect(() => {
     if (arrivedBy() === 'load') return;
     document.title = pageTitle(place, document.querySelector('main h1')?.textContent ?? '', document.querySelector<HTMLElement>('main [data-chapter]')?.dataset.chapter);
     document.querySelector('link[rel="canonical"]')?.setAttribute('href', SITE_ORIGIN + window.location.pathname);
     const y: unknown = window.history.state?.y;
     if (arrivedBy() === 'history' && typeof y === 'number') window.scrollTo(0, y);
+  }, [place]);
+  // After the title and the scroll position, so that only what is on screen is drawn
+  useEffect(() => {
+    const page = document.querySelector('.app-content');
+    return page ? drawPage(page, arrivedBy() === 'link') : undefined;
   }, [place]);
   return null;
 };
@@ -78,6 +120,28 @@ const App: React.FC<{ initialPlace: Place }> = ({ initialPlace }) => {
   /** Guides find both their pages and the points inside them by id. */
   const targetId = anchor ?? pageId;
 
+  const shown = useRef<Place>(initialPlace);
+  const shownPath = useRef('');
+
+  // Small changes inside a page move too, and the code of a page is asked for when its link is touched
+  useEffect(() => {
+    const page = document.querySelector('.app-content');
+    const stop = page ? watchLiveChanges(page) : undefined;
+    const prepare = (e: Event) => {
+      const link = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>('a[href]') : null;
+      if (e.target instanceof Element && e.target.closest('[data-opens-search]')) loadSearch().catch(() => undefined);
+      if (!link || link.origin !== window.location.origin || link.target) return;
+      // A page that cannot be fetched now is asked for again when it is opened
+      VIEW_CODE[placeAt(link.pathname).view]?.().catch(() => undefined);
+    };
+    const touches = ['pointerover', 'pointerdown', 'focusin'] as const;
+    touches.forEach((name) => document.addEventListener(name, prepare, { passive: true }));
+    return () => {
+      stop?.();
+      touches.forEach((name) => document.removeEventListener(name, prepare));
+    };
+  }, []);
+
   // The address decides what is shown. Links published before December 2026 look like `#/LLM01:2026`.
   useEffect(() => {
     const read = () => {
@@ -87,8 +151,16 @@ const App: React.FC<{ initialPlace: Place }> = ({ initialPlace }) => {
         return;
       }
       const next = placeAt(pathname);
-      setPlace((now) => (now.view === next.view && now.pillar === next.pillar && now.id === next.id ? now : next));
-      setAnchor(hash.length > 1 ? decodeAnchor(hash.slice(1)) : null);
+      const show = () => {
+        setPlace((now) => (samePlace(now, next) ? now : next));
+        setAnchor(hash.length > 1 ? decodeAnchor(hash.slice(1)) : null);
+      };
+      const { turn, link, still } = lastTravel();
+      skipLiveChange();
+      if (still || samePlace(shown.current, next)) show();
+      else void turnPage(show, { turn, link, ready: VIEW_CODE[next.view]?.(), leaving: shownPath.current });
+      shown.current = next;
+      shownPath.current = pathname;
       // A window left open would cover the new page
       setActiveModalTool(null);
       setActiveModalIncident(null);

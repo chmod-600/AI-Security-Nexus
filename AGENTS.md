@@ -65,7 +65,7 @@ The **AI Security Nexus** is a state-of-the-art interactive graphical exploratio
    - A label on a solid accent uses `text-slate-950`, never `text-white`.
    - IBM Plex Sans for everything; IBM Plex Mono only for codes and code.
 2. **Restraint**:
-   - No glow, gradients, glass, uppercase micro-labels or decorative animation. Prefer hairlines and space to boxes inside boxes.
+   - No glow, gradients, glass, uppercase micro-labels or movement for its own sake (see Motion). Prefer hairlines and space to boxes inside boxes.
    - Text is never smaller than 12px. `tests/unit/design-tokens.test.mjs` enforces contrast in both themes.
 3. **Navigation**:
    - Five sections, declared in `src/navigation.ts`: Topics, Frameworks, Guides, Tests, Resources. A new view must be added there, or the navigation test fails.
@@ -85,7 +85,15 @@ The **AI Security Nexus** is a state-of-the-art interactive graphical exploratio
 10. **Risk map**: placements, controls and owners in `src/data/data_saif_map.ts` follow Google's published SAIF pages. Change them only against that source. The map of the Top 10 risks is ours and is labelled as such.
 11. **Dialogs**: build them on `src/components/Dialog.tsx` (focus, Escape, scroll lock, safe areas).
 12. **Logo**: `src/components/Logo.tsx` holds the mark and follows the theme. The same outlines are in `public/favicon.svg` (black tile) and in the loading screen of `index.html`; `icon.png`, `favicon.png`, `apple-touch-icon.png` and `social-card.png` are exported from it. No glow, no recolouring.
-13. **Layout**: page container `mx-auto max-w-6xl px-4 md:px-8`; lists stack below `sm`/`md`. The mobile menu uses the `isSidebarOpen` state in `App.tsx`.
+13. **Motion**: one system, in `src/motion/` and the "Movement" section of `src/index.css`. Use it, do not write another.
+    - Pages: `turnPage` (view transitions). The direction follows the reading: links to the next and previous page carry `rel="next"` / `rel="prev"`. The bars and the contents list stay still.
+    - Changes inside a page (filters, folds, labs, notes): `liveChanges.ts` animates them all by itself, from the positions noted before the click. A new lab needs no code.
+    - Pictures: every `<figure>` and every element with `data-draw` is drawn step by step by `drawing.ts`; mark bars with `data-bar`.
+    - What closes (windows, phone menu, contents list): `useLeave`. The current item of a list: `SlidingMark`.
+    - Between 90 and 600 ms, `--ease-out` to arrive and `--ease-in` to leave. Never endless, never needed to understand or to use the page, never blocking a click.
+    - All of it is off with `prefers-reduced-motion`: scripts ask `canMove()`, CSS uses the reduced-motion block. `tests/browser/motion.test.mjs` checks both.
+14. **Reading progress**: `ReadingBar` at the top of every guide page and `ReadingRing` on every place that opens a guide (`components/ReadingProgress.tsx`). Blue while reading, green when finished. A page counts as read with its button or by going on with Next. The circles take the pages from the table of addresses (`utils/readingProgress.ts`), so the home page never loads a guide; a new guide needs its circle, and pages only to look things up carry `lookup: true`. Kept in the browser only.
+15. **Layout**: page container `mx-auto max-w-6xl px-4 md:px-8`; lists stack below `sm`/`md`. The mobile menu uses the `isSidebarOpen` state in `App.tsx`.
 
 ---
 
@@ -122,7 +130,7 @@ The build injects strict CSP and Referrer headers via [`vite.config.ts`](vite.co
    - Modal backdrops must specify `pt-[calc(env(safe-area-inset-top,0px)+3.5rem)]` so modal headers clear the fixed mobile menu bar and device notch.
    - Modal containers must specify `max-h-[calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-4.5rem)]` with `overflow-y-auto`.
 2. **0ms Initial Paint & Mobile Visibility**:
-   - Never hide content until a scroll observer or animation runs.
+   - The HTML never hides content until a script, an observer or an animation runs. Only `src/motion/drawing.ts` may hold back the steps of a picture that is still below the screen.
    - Keep the pre-render branded shell inside `<div id="root">` in `index.html` for instant visual response.
 3. **CSS Layout Containment (`content-visibility: auto`)**:
    - Long lists and directories (`IncidentsDirectoryView`, `ToolsDirectoryView`, `TestList`, `AuditChecklistView`) must use `.content-auto` to skip off-screen layout calculations.

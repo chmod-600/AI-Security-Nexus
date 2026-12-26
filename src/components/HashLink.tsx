@@ -18,7 +18,7 @@ const HashLink: React.FC<HashLinkProps> = ({ href, onClick, children, ...rest })
       const opensElsewhere = e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
       if (e.defaultPrevented || opensElsewhere) return;
       e.preventDefault();
-      navigate(href);
+      navigate(href, { link: e.currentTarget, turn: rest.rel === 'next' || rest.rel === 'prev' ? rest.rel : undefined });
     }}
   >
     {children}

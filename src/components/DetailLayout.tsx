@@ -2,6 +2,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { keepInView, useScrollSpy } from '../utils/useScrollSpy';
 import { scrollToTop } from '../utils/navigate';
+import { scrollBehaviour } from '../motion/settings';
+import SlidingMark from '../motion/SlidingMark';
+import ContentsMenu from './ContentsMenu';
 import HashLink from './HashLink';
 
 export interface DetailSection { id: string; title: string; body: React.ReactNode }
@@ -32,7 +35,7 @@ const DetailLayout: React.FC<{
 
   const goTo = (section: string) => {
     setMenuOpen(false);
-    document.getElementById(section)?.scrollIntoView({ block: 'start' });
+    document.getElementById(section)?.scrollIntoView({ block: 'start', behavior: scrollBehaviour() });
   };
   const at = siblings.findIndex((s) => s.id === id);
   const current = siblings[at];
@@ -50,19 +53,20 @@ const DetailLayout: React.FC<{
               <span className="font-mono text-xs font-normal leading-5 text-slate-500">{s.code}</span>{s.title}
             </HashLink>
             {open && (
-              <ul className="mb-2 border-l border-slate-800">
+              <ul className="relative mb-2 border-l border-slate-800">
                 {sections.map((section) => (
                   <li key={section.id}>
                     <button
                       type="button"
                       onClick={() => goTo(section.id)}
                       aria-current={reading === section.id ? 'location' : undefined}
-                      className={`-ml-px block w-full border-l py-2 pl-3 text-left lg:py-1 ${reading === section.id ? 'border-cyan-500 font-medium text-cyan-400' : 'border-transparent text-slate-400 hover:text-ink'}`}
+                      className={`-ml-px block w-full border-l py-2 pl-3 text-left lg:py-1 ${reading === section.id ? 'border-transparent font-medium text-cyan-400' : 'border-transparent text-slate-400 hover:text-ink'}`}
                     >
                       {section.title}
                     </button>
                   </li>
                 ))}
+                <SlidingMark on='[aria-current="location"]' watch={reading} side="left" />
               </ul>
             )}
           </li>
@@ -73,21 +77,22 @@ const DetailLayout: React.FC<{
 
   return (
     <div className="mx-auto max-w-6xl px-4 md:px-8 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
-      <div className="sticky top-14 z-20 -mx-4 border-b border-slate-800 bg-slate-950 px-4 md:-mx-8 md:px-8 lg:hidden">
+      <div className="contents-bar sticky top-14 z-20 -mx-4 border-b border-slate-800 bg-slate-950 px-4 md:-mx-8 md:px-8 lg:hidden">
         <button type="button" aria-expanded={menuOpen} aria-controls="detail-menu" onClick={() => setMenuOpen((o) => !o)} className="flex h-12 w-full items-center gap-2 text-left text-sm">
           <span className="shrink-0 font-medium text-ink">{current?.code ?? id}</span>
           <span className="min-w-0 flex-1 truncate text-slate-500">{sections.find((s) => s.id === reading)?.title}</span>
-          <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+          <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-300 ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
         </button>
-        {menuOpen && <nav id="detail-menu" aria-label="Contents" className="max-h-[calc(100dvh-7.5rem)] overflow-y-auto overscroll-contain pb-6">{contents}</nav>}
+        {menuOpen && <ContentsMenu id="detail-menu" label="Contents">{contents}</ContentsMenu>}
       </div>
 
-      <aside ref={sidebarRef} className="sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto overscroll-contain py-8 pr-2 lg:block">
+      <aside ref={sidebarRef} className="contents-side sticky top-14 hidden max-h-[calc(100dvh-3.5rem)] self-start overflow-y-auto overscroll-contain py-8 pr-2 lg:block">
         <p className="mb-3 font-semibold leading-snug text-ink">{group}</p>
         <nav aria-label="Contents">{contents}</nav>
       </aside>
 
       <article className="min-w-0 py-8">
+        <span aria-hidden="true" className="reading-line fixed inset-x-0 z-30 h-0.5 bg-cyan-500" />
         <header className="mb-10">
           <p className="font-mono text-sm text-slate-500">{id}</p>
           <h1 className="mt-1 break-words text-3xl font-semibold leading-tight text-ink md:text-4xl">{title}</h1>
@@ -106,13 +111,13 @@ const DetailLayout: React.FC<{
 
         <nav aria-label={`Previous and next ${noun}`} className="mt-14 grid gap-4 border-t border-slate-800 pt-6 sm:grid-cols-2">
           {previous ? (
-            <HashLink href={previous.href} className="group block">
+            <HashLink href={previous.href} rel="prev" className="group block">
               <span className="block text-sm text-slate-500">Previous</span>
               <span className="text-slate-200 group-hover:text-cyan-400">{previous.code} {previous.title}</span>
             </HashLink>
           ) : <span className="hidden sm:block" />}
           {following && (
-            <HashLink href={following.href} className="group block sm:text-right">
+            <HashLink href={following.href} rel="next" className="group block sm:text-right">
               <span className="block text-sm text-slate-500">Next</span>
               <span className="font-medium text-ink group-hover:text-cyan-400">{following.code} {following.title}</span>
             </HashLink>

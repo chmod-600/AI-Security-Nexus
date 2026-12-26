@@ -80,8 +80,8 @@ test('Functional - Page Views Render At Once & Modal Animation System', (t) => {
   const incidentModalContent = readFile('components/Dialog.tsx');
 
   // 1. CSS Keyframes and Animation Classes
-  assert.ok(indexCss.includes('@keyframes modal-backdrop-enter'), 'index.css must define @keyframes modal-backdrop-enter');
-  assert.ok(indexCss.includes('@keyframes modal-card-enter'), 'index.css must define @keyframes modal-card-enter');
+  assert.ok(indexCss.includes('@keyframes appear'), 'index.css must define @keyframes appear');
+  assert.ok(indexCss.includes('@keyframes card-in'), 'index.css must define @keyframes card-in');
   assert.ok(indexCss.includes('.animate-modal-backdrop'), 'index.css must define .animate-modal-backdrop class');
   assert.ok(indexCss.includes('.animate-modal-card'), 'index.css must define .animate-modal-card class');
 

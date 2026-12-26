@@ -31,6 +31,8 @@ export interface GuideChapter {
   id: string;
   title: string;
   tagline?: string;
+  /** Pages to look things up in, not to finish: they do not count as progress. */
+  lookup?: boolean;
   pages: GuidePage[];
 }
 

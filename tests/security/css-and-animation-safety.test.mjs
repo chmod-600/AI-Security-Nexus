@@ -78,6 +78,12 @@ test('CSS Animation Safety - prefers-reduced-motion block disables all defined a
   assert.ok(animated.length >= 2, 'expected the modal animations');
   for (const cls of animated) assert.ok(reduced.includes(cls), `prefers-reduced-motion block must disable ${cls}`);
   assert.ok(reduced.includes('animation: none !important'));
+  // A browser that does not know one selector of a list ignores the whole rule
+  for (const [, selectors] of reduced.matchAll(/([^{}]+)\{/g)) {
+    const names = selectors.replace(/\/\*[^]*?\*\//g, '').split(',').map((x) => x.trim());
+    const recent = names.filter((x) => /::(view-transition|details-content)/.test(x));
+    assert.ok(recent.length === 0 || recent.length === names.length, `keep recent selectors in a rule of their own: ${names.join(', ')}`);
+  }
 });
 
 test('CSS Animation Safety - no content waits for a scroll observer to become visible', () => {
