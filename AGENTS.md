@@ -92,7 +92,7 @@ The **AI Security Nexus** is a state-of-the-art interactive graphical exploratio
     - What closes (windows, phone menu, contents list): `useLeave`. The current item of a list: `SlidingMark`.
     - Between 90 and 600 ms, `--ease-out` to arrive and `--ease-in` to leave. Never endless, never needed to understand or to use the page, never blocking a click.
     - All of it is off with `prefers-reduced-motion`: scripts ask `canMove()`, CSS uses the reduced-motion block. `tests/browser/motion.test.mjs` checks both.
-14. **Reading progress**: `ReadingBar` at the top of every guide page and `ReadingRing` on every place that opens a guide (`components/ReadingProgress.tsx`). Blue while reading, green when finished. A page counts as read with its button or by going on with Next. The circles take the pages from the table of addresses (`utils/readingProgress.ts`), so the home page never loads a guide; a new guide needs its circle, and pages only to look things up carry `lookup: true`. Kept in the browser only.
+14. **Reading progress**: `ReadingBar` at the top of every guide page and `ReadingRing` on every place that opens a guide (`components/ReadingProgress.tsx`). The circle is never larger than the icons (20px); its number stands next to it. Blue while reading, green when finished. A page counts as read with its button or by going on with Next. The circles take the pages from the table of addresses (`utils/readingProgress.ts`), so the home page never loads a guide; a new guide needs its circle, and pages only to look things up carry `lookup: true`. Kept in the browser only.
 15. **Layout**: page container `mx-auto max-w-6xl px-4 md:px-8`; lists stack below `sm`/`md`. The mobile menu uses the `isSidebarOpen` state in `App.tsx`.
 
 ---

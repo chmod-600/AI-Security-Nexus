@@ -5,23 +5,24 @@ import { percentOf, Reading, useReading } from '../utils/readingProgress';
 /** Accent while you read, green when it is finished: the same two colours in the bar, the circle and the tiles. */
 const pagesRead = ({ read, total }: Reading) => `${read} of ${total} pages read`;
 
-const R = 18;
+const R = 8.75;
 const AROUND = 2 * Math.PI * R;
 
-/** The small circle on the tile of a guide. */
+/** The circle on the tile of a guide: as large as the icons, so the number stands next to it. */
 export const ReadingRing: React.FC<{ route: string; className?: string }> = ({ route, className = '' }) => {
   const reading = useReading(route);
   const percent = percentOf(reading);
   const done = percent === 100;
   return (
-    <span title={pagesRead(reading)} className={`relative inline-flex h-11 w-11 shrink-0 items-center justify-center ${className}`}>
-      <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="2.25" aria-hidden="true">
-        <circle cx="20" cy="20" r={R} className="stroke-slate-800" />
-        <circle cx="20" cy="20" r={R} strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={AROUND * (1 - percent / 100)} className={`ring-arc ${done ? 'stroke-emerald-500' : 'stroke-cyan-500'} ${percent === 0 ? 'opacity-0' : ''}`} />
-      </svg>
-      {done
-        ? <Check className="animate-pop h-4 w-4 text-emerald-400" aria-hidden="true" />
-        : <span className={`text-xs font-normal leading-none tabular-nums ${percent > 0 ? 'text-ink' : 'text-slate-500'}`}>{percent}%</span>}
+    <span title={pagesRead(reading)} className={`inline-flex h-5 shrink-0 items-center gap-1.5 ${className}`}>
+      {!done && <span className={`text-xs font-normal leading-none tabular-nums ${percent > 0 ? 'text-slate-300' : 'text-slate-500'}`}>{percent}%</span>}
+      <span className="relative inline-flex h-5 w-5 items-center justify-center" data-ring="">
+        <svg viewBox="0 0 20 20" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="2" aria-hidden="true">
+          <circle cx="10" cy="10" r={R} className="stroke-slate-800" />
+          <circle cx="10" cy="10" r={R} strokeLinecap="round" strokeDasharray={AROUND} strokeDashoffset={AROUND * (1 - percent / 100)} className={`ring-arc ${done ? 'stroke-emerald-500' : 'stroke-cyan-500'} ${percent === 0 ? 'opacity-0' : ''}`} />
+        </svg>
+        {done && <Check className="animate-pop h-3 w-3 text-emerald-400" strokeWidth={3} aria-hidden="true" />}
+      </span>
       <span className="sr-only">{done ? '100% read' : ' read'}</span>
     </span>
   );

@@ -192,6 +192,8 @@ test('Reading progress - going on fills the bar of the guide and the circle on t
   await tab.waitForFunction(() => document.querySelector('main a[href="/secure-mcp-guide/"]')?.textContent.includes('8%'));
   await tab.reload({ waitUntil: 'load' });
   await tab.waitForFunction(() => document.querySelector('main a[href="/secure-mcp-guide/"]')?.textContent.includes('8% read'));
+  const sizes = await tab.$$eval('[data-ring]', (rings) => rings.map((r) => r.offsetWidth));
+  assert.ok(sizes.length >= 5 && sizes.every((s) => s === 20), `The circles are as large as the icons: ${sizes}`);
   assert.deepEqual(tab.errors, []);
 });
 

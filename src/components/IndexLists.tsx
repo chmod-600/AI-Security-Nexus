@@ -89,7 +89,7 @@ export const FrameworkList: React.FC<{ brief?: boolean }> = ({ brief }) => (
             <span className="mt-1.5 text-sm text-slate-500">{f.size}{!brief && `, ${f.edition}`}</span>
           </span>
           {/* The only list here that is read page by page, like a guide */}
-          {f.id === 'dsgai' && <ReadingRing route="genai-data-security" className={brief ? '-mr-1 -mt-1' : 'absolute right-3 top-3'} />}
+          {f.id === 'dsgai' && <ReadingRing route="genai-data-security" className={brief ? 'mt-0.5' : 'absolute right-4 top-[18px]'} />}
         </HashLink>
       </li>
     ))}
@@ -101,9 +101,9 @@ export const GuideList: React.FC<{ brief?: boolean }> = ({ brief }) => (
     {GUIDES.map((g) => (
       <li key={g.href}>
         <HashLink href={g.href} className={`${TILE} flex-col gap-3`}>
-          <span className="flex items-start justify-between">
+          <span className="flex items-center justify-between">
             <TileIcon icon={GUIDE_ICONS[g.href]} />
-            <ReadingRing route={g.href.slice(2)} className="-mr-1 -mt-1" />
+            <ReadingRing route={g.href.slice(2)} />
           </span>
           <span>
             <span className="block text-lg font-medium leading-snug text-ink group-hover:text-cyan-400">{g.title}</span>
