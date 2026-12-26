@@ -141,7 +141,10 @@ test('Hosting - small enough for Cloudflare, cached and protected', () => {
   for (const f of all) assert.ok(fs.statSync(path.join(f.parentPath, f.name)).size < 25 * 1024 * 1024, f.name);
   const headers = fs.readFileSync(path.join(dist, '_headers'), 'utf8');
   assert.ok(headers.includes(`${BASE}assets/*\n  Cache-Control: public, max-age=31536000, immutable`));
-  for (const h of ['X-Content-Type-Options: nosniff', 'X-Frame-Options: DENY', 'Referrer-Policy: strict-origin-when-cross-origin']) assert.ok(headers.includes(h), h);
+  for (const h of ['X-Content-Type-Options: nosniff', 'Referrer-Policy: strict-origin-when-cross-origin']) assert.ok(headers.includes(h), h);
+  // Framed only by the author's own site; X-Frame-Options would block that one too in some browsers
+  assert.deepEqual(headers.match(/frame-ancestors .*/g), ["frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com"]);
+  assert.ok(!headers.includes('X-Frame-Options'));
   assert.ok(!fs.existsSync(path.join(dist, '.vite')), 'the build manifest must not be published');
 });
 

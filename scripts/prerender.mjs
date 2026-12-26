@@ -99,12 +99,13 @@ write('_redirects', `/ai-security-nexus ${site.SITE_URL} 301
 /ai-security-nexus/* ${site.SITE_URL}:splat 301
 `);
 
+// Only the author's own site may show this one in a frame (its projects window). X-Frame-Options cannot
+// name a site, so `frame-ancestors` does the job alone: never add the other header back, or widen this list.
 write('_headers', `${site.BASE}*
   X-Content-Type-Options: nosniff
-  X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com
 
 ${site.BASE}assets/*
   Cache-Control: public, max-age=31536000, immutable

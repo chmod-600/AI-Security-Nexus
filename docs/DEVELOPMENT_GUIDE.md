@@ -94,7 +94,7 @@ The site is a Cloudflare Worker that only serves files, at `https://ai-security-
 - **From a computer**: `npx cf auth login` once, then `npm run deploy`. `npx cf deploy ./dist --dry-run` checks without publishing.
 - **From GitHub**: [`deploy.yml`](../.github/workflows/deploy.yml) builds, runs all the tests and deploys on every push to `main`, if the repository has a `CLOUDFLARE_API_TOKEN` secret. Without it, the run ends with a warning and the site stays as it is.
 - **GitHub Pages** publishes only [`old-site/`](../old-site/index.html), which sends visitors and old links to the new address.
-- **Content Security Policy**: written in every page by `vite.config.ts`. Inline scripts are allowed only by hash. `frame-ancestors` and the cache rules are in the `_headers` file written by `scripts/prerender.mjs`.
+- **Content Security Policy**: written in every page by `vite.config.ts`. Inline scripts are allowed only by hash. `frame-ancestors` (only gabrielemossino.com may show the site in a frame) and the cache rules are in the `_headers` file written by `scripts/prerender.mjs`.
 
 ---
 
