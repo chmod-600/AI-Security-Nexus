@@ -80,7 +80,7 @@ test('Hosting - the server sends the same security policy as the pages, plus who
   const sent = readFile('dist/_headers').split('\n').filter((l) => l.includes('Content-Security-Policy: '));
   assert.equal(sent.length, 1);
   assert.ok(sent[0].length < 2000, 'Cloudflare ignores longer lines');
-  assert.equal(sent[0].trim(), `Content-Security-Policy: ${inPage}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com`);
+  assert.equal(sent[0].trim(), `Content-Security-Policy: ${inPage}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com https://thatsabyte.com https://www.thatsabyte.com`);
   assert.ok(readFile('dist/_headers').includes('Cross-Origin-Opener-Policy: same-origin'));
   const scripts = /script-src ([^;]*)/.exec(inPage)[1].split(' ').filter((s) => !s.startsWith("'sha256-"));
   assert.deepEqual(scripts, ["'self'", 'https://stats.byreference.net/js/'], 'No other place may give scripts to the site');

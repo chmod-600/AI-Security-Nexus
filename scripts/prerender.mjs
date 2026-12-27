@@ -111,14 +111,14 @@ write('_redirects', `${[
 const policy = /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(template)?.[1].replace(/&#39;/g, "'");
 if (!policy?.includes("script-src 'self' 'sha256-") || /[&\n]/.test(policy)) throw new Error('The security policy of the pages was not found');
 
-// Only the author's own site may show this one in a frame (its projects window). X-Frame-Options cannot
+// Only the author's own site and thatsabyte.com may show this one in a frame (their projects windows). X-Frame-Options cannot
 // name a site, so `frame-ancestors` does the job alone: never add the other header back, or widen this list.
 write('_headers', `${site.BASE}*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: ${policy}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com
+  Content-Security-Policy: ${policy}; frame-ancestors 'self' https://gabrielemossino.com https://www.gabrielemossino.com https://thatsabyte.com https://www.thatsabyte.com
 
 ${site.BASE}assets/*
   Cache-Control: public, max-age=31536000, immutable
