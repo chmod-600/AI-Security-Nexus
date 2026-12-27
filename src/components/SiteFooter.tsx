@@ -18,6 +18,10 @@ const SiteFooter: React.FC = () => (
         >
           Source on GitHub
         </a>
+        {' · '}
+        <a href="https://thatsabyte.com/" target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+          A That&apos;s a Byte project
+        </a>
       </p>
     </div>
   </footer>
