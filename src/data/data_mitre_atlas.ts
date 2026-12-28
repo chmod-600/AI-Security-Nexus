@@ -8,7 +8,7 @@
  * Heavy dataset: import it lazily (dynamic import) or from the ATLAS explorer only.
  * Lightweight consumers (dashboard, test list) use ./data_mitre_atlas_index instead.
  * 
- * Last synchronized: 2026-12-25T09:38:10.946Z
+ * Last synchronized: 2026-12-28T12:39:30.415Z
  */
 
 import { MitreAtlasTactic, MitreAtlasTechnique, MitreAtlasOverview } from '../types';
